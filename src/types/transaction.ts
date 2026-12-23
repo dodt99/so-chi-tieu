@@ -7,6 +7,7 @@ export type CategoryId =
   | 'bills'
   | 'entertainment'
   | 'salary'
+  | 'health'
   | 'other';
 
 export type Transaction = {

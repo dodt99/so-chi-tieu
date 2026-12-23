@@ -112,7 +112,13 @@ Thử chuyển `paddingTop` xuống `contentContainerStyle` rồi cuộn: tiêu 
 
 ## 6. Bài tập
 
-Tự làm trước khi mở gợi ý.
+Tự làm trước khi mở gợi ý. Lời giải đầy đủ nằm ở [01-loi-giai.md](01-loi-giai.md).
+
+Nhánh `main` đã có sẵn lời giải bài 2 và bài 4. Muốn tự làm từ đầu thì quay về commit của Phần 1:
+
+```bash
+git switch -c bai-tap-phan-1 b4e6f08
+```
 
 **Bài 1. Làm quen với màn hình lỗi.** Trong `balance-card.tsx`, gõ chữ `abc` thẳng vào trong một `<View>`. Lưu lại, đọc thông báo lỗi trên điện thoại, rồi sửa.
 

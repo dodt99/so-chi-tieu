@@ -17,6 +17,7 @@ const ROWS: MockRow[] = [
   [0, '07:15', 'expense', 45_000, 'food', 'Phở bò'],
   [0, '07:50', 'expense', 32_000, 'transport', 'Grab đi làm'],
   [0, '08:20', 'expense', 29_000, 'food', 'Cà phê sữa đá'],
+  [0, '08:45', 'expense', 150_000, 'health', 'Mua thuốc cảm'],
   [1, '12:10', 'expense', 55_000, 'food', 'Cơm tấm'],
   [1, '18:40', 'expense', 389_000, 'shopping', 'Áo thun'],
   [1, '20:05', 'expense', 120_000, 'entertainment', 'Vé xem phim'],

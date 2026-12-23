@@ -37,6 +37,10 @@ export const CATEGORIES: Record<CategoryId, Category> = {
     label: 'Lương',
     icon: { ios: 'banknote.fill', android: 'payments', web: 'payments' },
   },
+  health: {
+    label: 'Sức khoẻ',
+    icon: { ios: 'heart.fill', android: 'favorite', web: 'favorite' },
+  },
   other: {
     label: 'Khác',
     icon: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },

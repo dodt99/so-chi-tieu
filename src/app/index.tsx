@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { SectionList, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
@@ -18,12 +18,19 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<Filter>('all');
 
+  const [now, setNow] = useState(() => new Date());
+
+  // App mobile không đóng khi người dùng rời đi, chỉ chuyển xuống nền. Cập nhật lại giờ khi
+  // app quay lại màn hình, nếu không sáng hôm sau "Hôm nay" vẫn là ngày hôm qua.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setNow(new Date());
+    });
+    return () => subscription.remove();
+  }, []);
+
   // Không cần useMemo: React Compiler đang bật (app.json > experiments.reactCompiler)
   // và tự ghi nhớ các phép tính bên dưới.
-  //
-  // Còn một lỗi cố ý để lại: `now` cũng bị ghi nhớ, nên app mở qua nửa đêm vẫn hiện
-  // "Hôm nay" của ngày hôm trước. Xem bài tập 4 trong docs/01-nen-tang.md.
-  const now = new Date();
   const summary = summarize(MOCK_TRANSACTIONS);
   const visible =
     filter === 'all' ? MOCK_TRANSACTIONS : MOCK_TRANSACTIONS.filter((t) => t.type === filter);

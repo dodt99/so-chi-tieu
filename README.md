@@ -3,7 +3,7 @@
 App quản lý thu chi cá nhân, viết bằng React Native (Expo SDK 58, TypeScript). Đây là dự án để học React Native dành cho người đã quen làm web frontend.
 
 - [Lộ trình 8 phần](docs/00-lo-trinh.md)
-- [Phần 1: Nền tảng](docs/01-nen-tang.md) (đã xong, bắt đầu đọc từ đây)
+- [Phần 1: Nền tảng](docs/01-nen-tang.md) (bắt đầu đọc từ đây) và [lời giải](docs/01-loi-giai.md)
 
 ## Chạy app
 
@@ -17,7 +17,7 @@ Cần Node.js từ 22.13 (hoặc từ 24.3) và một chiếc điện thoại. C
 
 2. Cài app **Expo Go** từ App Store hoặc Google Play.
 
-3. Nếu dùng **iPhone**, đăng nhập cùng một tài khoản Expo trên máy tính và trong Expo Go (Android bỏ qua bước này):
+3. Nếu dùng **iPhone**, đăng nhập cùng một tài khoản Expo trên máy tính và trong Expo Go. Android cùng mạng Wi-Fi với máy tính thì bỏ qua bước này:
 
    ```bash
    npx expo login
@@ -31,7 +31,7 @@ Cần Node.js từ 22.13 (hoặc từ 24.3) và một chiếc điện thoại. C
 
 5. Quét mã QR: Android quét trong Expo Go, iPhone quét bằng app Camera. Điện thoại và máy tính phải cùng mạng Wi-Fi.
 
-Nếu mạng chặn kết nối giữa hai máy (hay gặp ở công ty, quán cà phê):
+Nếu mạng chặn kết nối giữa hai máy (hay gặp ở công ty, quán cà phê), chạy qua tunnel. Cách này cần `npx expo login` trước, kể cả với Android:
 
 ```bash
 npx expo start --tunnel
