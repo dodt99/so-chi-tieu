@@ -4,6 +4,7 @@ App quản lý thu chi cá nhân, viết bằng React Native (Expo SDK 58, TypeS
 
 - [Lộ trình 8 phần](docs/00-lo-trinh.md)
 - [Phần 1: Nền tảng](docs/01-nen-tang.md) (bắt đầu đọc từ đây) và [lời giải](docs/01-loi-giai.md)
+- [Phần 2: Điều hướng](docs/02-dieu-huong.md) và [lời giải](docs/02-loi-giai.md)
 
 ## Chạy app
 

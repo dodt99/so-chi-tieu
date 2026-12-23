@@ -1,14 +1,9 @@
-import type { SymbolViewProps } from 'expo-symbols';
-
+import type { IconName } from '@/components/app-icon';
 import type { CategoryId } from '@/types/transaction';
 
 type Category = {
   label: string;
-  /**
-   * Mỗi nền tảng có bộ icon hệ thống riêng: iOS dùng SF Symbols, Android dùng Material Symbols.
-   * Tên icon được TypeScript kiểm tra, gõ sai là báo lỗi ngay.
-   */
-  icon: SymbolViewProps['name'];
+  icon: IconName;
 };
 
 // Record<CategoryId, ...> buộc phải khai báo đủ: thêm một CategoryId mà quên ở đây thì không compile.
@@ -46,3 +41,13 @@ export const CATEGORIES: Record<CategoryId, Category> = {
     icon: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
   },
 };
+
+export const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[];
+
+/**
+ * Lọc giá trị đến từ URL. Ai cũng mở được `sochitieu://?category=linh-tinh`,
+ * nên params phải kiểm tra như mọi dữ liệu người dùng nhập, kiểu TypeScript không bảo vệ bạn ở đây.
+ */
+export function isCategoryId(value: unknown): value is CategoryId {
+  return typeof value === 'string' && Object.hasOwn(CATEGORIES, value);
+}

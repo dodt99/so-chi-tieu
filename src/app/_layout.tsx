@@ -5,16 +5,27 @@ import { useColorScheme } from 'react-native';
 import { useColors } from '@/hooks/use-colors';
 
 /**
- * Layout gốc, bọc mọi màn hình. Gần giống app/layout.tsx của Next.js, khác ở chỗ
- * nó khai báo KIỂU điều hướng (ở đây là Stack, chồng màn hình lên nhau) chứ không trả về HTML.
+ * Khi mở thẳng một màn hình con bằng deep link, ví dụ sochitieu://filter, luôn đặt cụm tab
+ * nằm sẵn bên dưới. Không có dòng này thì đóng modal ra sẽ chẳng còn màn hình nào để quay về.
+ */
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
+/**
+ * Layout gốc là một Stack: mỗi lần push là chồng thêm một màn hình, màn hình cũ vẫn sống bên dưới.
+ *
+ *   (tabs)            hai tab, tự lo phần điều hướng bên trong
+ *   transaction/[id]  chồng lên trên và che cả thanh tab
+ *   filter            trượt từ dưới lên dạng modal
  */
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
   const colors = useColors();
   const base = isDark ? DarkTheme : DefaultTheme;
 
-  // Theme này dành cho phần khung do thư viện điều hướng vẽ. Không khai báo nền ở đây thì
-  // lúc chuyển màn hình trong dark mode sẽ loé lên nền mặc định khác màu app.
+  // Theme này dành cho phần khung do thư viện điều hướng vẽ: thanh tiêu đề, thanh tab, nền.
+  // Không khai báo nền ở đây thì lúc chuyển màn hình trong dark mode sẽ loé lên màu khác.
   const navigationTheme = {
     ...base,
     colors: {
@@ -29,7 +40,15 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <Stack screenOptions={{ headerShown: false }} />
+      {/* Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)". Chỉ giữ mũi tên. */}
+      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
+        <Stack.Screen
+          name="filter"
+          options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}
+        />
+      </Stack>
       {/* Màu của giờ, pin, sóng trên cùng. "auto": chữ tối trên nền sáng và ngược lại. */}
       <StatusBar style="auto" />
     </ThemeProvider>

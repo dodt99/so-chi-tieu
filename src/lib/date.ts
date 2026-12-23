@@ -24,3 +24,7 @@ export function formatDayLabel(date: Date, now: Date): string {
 export function formatTime(date: Date): string {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+
+export function formatFullDate(date: Date): string {
+  return `${WEEKDAYS[date.getDay()]}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+}

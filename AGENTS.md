@@ -6,6 +6,8 @@ This is a learning project for an experienced web frontend developer. Work throu
 
 - `docs/00-lo-trinh.md` is the roadmap and tracks which phase is done. Implement one phase at a time, only when asked.
 - Each phase ships with a lesson in `docs/`, in the format of `docs/01-nen-tang.md`: what was built, reading order, concepts compared with web, pitfalls, exercises.
+- Each lesson also has a solutions file, such as `docs/01-loi-giai.md`. Run the solutions before publishing them.
+- The learner may run the app on Expo Snack instead of locally. Snack has no `@/` alias, looks for routes in `app/`, and only bundles the packages listed in the `expo/snack` repository, so prefer APIs that work there.
 - UI text, docs and code comments are in Vietnamese. Identifiers are in English.
 - Comments explain why, and how React Native differs from web. They do not restate the code.
 

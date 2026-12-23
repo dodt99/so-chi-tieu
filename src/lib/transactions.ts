@@ -1,5 +1,5 @@
 import { toDayKey } from '@/lib/date';
-import type { Transaction } from '@/types/transaction';
+import type { CategoryId, Transaction } from '@/types/transaction';
 
 /** Đúng hình dạng SectionList cần: mỗi section phải có mảng `data`, còn lại tuỳ mình thêm. */
 export type DaySection = {
@@ -49,4 +49,27 @@ export function groupByDay(transactions: Transaction[]): DaySection[] {
   }
 
   return [...sections.values()];
+}
+
+export type CategoryTotal = {
+  categoryId: CategoryId;
+  total: number;
+  /** Phần trong tổng chi, từ 0 đến 1. */
+  ratio: number;
+};
+
+/** Tổng chi theo danh mục, nhiều nhất lên đầu. Danh mục không có khoản chi nào thì bỏ qua. */
+export function expensesByCategory(transactions: Transaction[]): CategoryTotal[] {
+  const totals = new Map<CategoryId, number>();
+  let sum = 0;
+
+  for (const { type, categoryId, amount } of transactions) {
+    if (type !== 'expense') continue;
+    totals.set(categoryId, (totals.get(categoryId) ?? 0) + amount);
+    sum += amount;
+  }
+
+  return [...totals]
+    .map(([categoryId, total]) => ({ categoryId, total, ratio: total / sum }))
+    .sort((a, b) => b.total - a.total);
 }

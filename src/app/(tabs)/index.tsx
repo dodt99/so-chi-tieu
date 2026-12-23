@@ -1,14 +1,18 @@
-import { useEffect, useState } from 'react';
-import { AppState, SectionList, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
 import { BalanceCard } from '@/components/balance-card';
+import { CategoryButton } from '@/components/category-button';
 import { FilterBar, type Filter } from '@/components/filter-bar';
 import { TransactionRow } from '@/components/transaction-row';
+import { isCategoryId } from '@/constants/categories';
 import { Spacing } from '@/constants/theme';
 import { MOCK_TRANSACTIONS } from '@/data/mock-transactions';
 import { useColors } from '@/hooks/use-colors';
+import { useNow } from '@/hooks/use-now';
 import { formatDayLabel } from '@/lib/date';
 import { formatVnd } from '@/lib/format';
 import { groupByDay, summarize } from '@/lib/transactions';
@@ -16,24 +20,23 @@ import { groupByDay, summarize } from '@/lib/transactions';
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const now = useNow();
+
+  // Hai bộ lọc, hai chỗ cất:
+  // - Thu/Chi chỉ màn hình này quan tâm, nên là state bình thường.
+  // - Danh mục do màn hình khác chọn giúp (modal, tab Thống kê), nên nằm trong params của URL.
   const [filter, setFilter] = useState<Filter>('all');
-
-  const [now, setNow] = useState(() => new Date());
-
-  // App mobile không đóng khi người dùng rời đi, chỉ chuyển xuống nền. Cập nhật lại giờ khi
-  // app quay lại màn hình, nếu không sáng hôm sau "Hôm nay" vẫn là ngày hôm qua.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setNow(new Date());
-    });
-    return () => subscription.remove();
-  }, []);
+  const params = useLocalSearchParams<{ category?: string }>();
+  const categoryId = isCategoryId(params.category) ? params.category : null;
 
   // Không cần useMemo: React Compiler đang bật (app.json > experiments.reactCompiler)
   // và tự ghi nhớ các phép tính bên dưới.
   const summary = summarize(MOCK_TRANSACTIONS);
-  const visible =
-    filter === 'all' ? MOCK_TRANSACTIONS : MOCK_TRANSACTIONS.filter((t) => t.type === filter);
+  const visible = MOCK_TRANSACTIONS.filter(
+    (transaction) =>
+      (filter === 'all' || transaction.type === filter) &&
+      (categoryId === null || transaction.categoryId === categoryId),
+  );
   const sections = groupByDay(visible);
 
   return (
@@ -59,22 +62,24 @@ export default function HomeScreen() {
         ItemSeparatorComponent={Separator}
         ListHeaderComponent={
           <View style={styles.header}>
-            <AppText variant="title" role="heading">
-              Sổ Chi Tiêu
-            </AppText>
+            <View style={styles.titleRow}>
+              <AppText variant="title" role="heading" style={styles.title}>
+                Sổ Chi Tiêu
+              </AppText>
+              <CategoryButton categoryId={categoryId} />
+            </View>
             <BalanceCard {...summary} />
             <FilterBar value={filter} onChange={setFilter} />
           </View>
         }
         ListEmptyComponent={
           <AppText color="textMuted" style={styles.empty}>
-            Chưa có giao dịch nào.
+            Không có giao dịch nào khớp bộ lọc.
           </AppText>
         }
-        // `style` là khung nhìn, `contentContainerStyle` là phần nội dung cuộn bên trong.
-        // Cộng insets.bottom vào nội dung để dòng cuối không bị thanh Home che, mà lúc cuộn
-        // danh sách vẫn chạy tràn xuống sát mép dưới.
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.lg }]}
+        // Phần 1 cộng thêm insets.bottom ở đây để tránh thanh Home. Giờ thanh tab nằm dưới cùng
+        // và đã tự chừa chỗ đó, cộng nữa sẽ thừa một khoảng trống.
+        contentContainerStyle={styles.content}
       />
     </View>
   );
@@ -92,11 +97,21 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Spacing.md,
+    paddingBottom: Spacing.lg,
   },
   header: {
     gap: Spacing.md,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.sm,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  title: {
+    flexShrink: 1,
   },
   sectionHeader: {
     flexDirection: 'row',

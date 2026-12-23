@@ -1,6 +1,7 @@
-import { SymbolView } from 'expo-symbols';
-import { StyleSheet, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
 import { CATEGORIES } from '@/constants/categories';
 import { Radius, Spacing } from '@/constants/theme';
@@ -9,32 +10,47 @@ import { formatTime } from '@/lib/date';
 import { formatSignedVnd } from '@/lib/format';
 import type { Transaction } from '@/types/transaction';
 
-export function TransactionRow({ transaction }: { transaction: Transaction }) {
+type TransactionRowProps = {
+  transaction: Transaction;
+  /** Dòng chữ nhỏ bên dưới. Mặc định là danh mục và giờ. */
+  caption?: string;
+};
+
+export function TransactionRow({ transaction, caption }: TransactionRowProps) {
   const colors = useColors();
   const category = CATEGORIES[transaction.categoryId];
   const isIncome = transaction.type === 'income';
 
   return (
-    // `accessible` gộp cả dòng thành một điểm dừng, trình đọc màn hình đọc liền mạch
-    // thay vì bắt người dùng vuốt qua từng mẩu chữ.
-    <View accessible style={styles.row}>
-      <View style={[styles.icon, { backgroundColor: colors.surface }]}>
-        <SymbolView name={category.icon} size={22} tintColor={colors.text} />
-      </View>
+    // `asChild` giống Slot của Radix: Link không tự vẽ gì, chỉ gắn onPress và role vào phần tử con.
+    <Link href={{ pathname: '/transaction/[id]', params: { id: transaction.id } }} asChild>
+      {/*
+        Hiệu ứng nhấn đặt ở View bên trong, không đặt ở Pressable. Link trộn `style` của nó với
+        style của con theo kiểu object, nên style dạng hàm ({ pressed }) => ... sẽ bị mất.
+      */}
+      <Pressable>
+        {({ pressed }) => (
+          <View style={[styles.row, pressed && styles.pressed]}>
+            <View style={[styles.icon, { backgroundColor: colors.surface }]}>
+              <AppIcon name={category.icon} color={colors.text} />
+            </View>
 
-      <View style={styles.content}>
-        <AppText variant="bodyStrong" numberOfLines={1}>
-          {transaction.note}
-        </AppText>
-        <AppText variant="caption" color="textMuted">
-          {category.label} · {formatTime(new Date(transaction.occurredAt))}
-        </AppText>
-      </View>
+            <View style={styles.content}>
+              <AppText variant="bodyStrong" numberOfLines={1}>
+                {transaction.note}
+              </AppText>
+              <AppText variant="caption" color="textMuted">
+                {caption ?? `${category.label} · ${formatTime(new Date(transaction.occurredAt))}`}
+              </AppText>
+            </View>
 
-      <AppText variant="amount" color={isIncome ? 'income' : 'text'}>
-        {formatSignedVnd(transaction.type, transaction.amount)}
-      </AppText>
-    </View>
+            <AppText variant="amount" color={isIncome ? 'income' : 'text'}>
+              {formatSignedVnd(transaction.type, transaction.amount)}
+            </AppText>
+          </View>
+        )}
+      </Pressable>
+    </Link>
   );
 }
 
@@ -44,6 +60,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.md,
     paddingVertical: Spacing.sm + Spacing.xs,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   icon: {
     width: 44,

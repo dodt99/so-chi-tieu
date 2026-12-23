@@ -34,6 +34,8 @@ Những tên bạn sẽ gặp:
 
 `src/lib/` là hàm thuần, không dính React. Đọc lúc nào cũng được.
 
+> Phần 2 đã chuyển `src/app/index.tsx` vào `src/app/(tabs)/index.tsx`. Muốn xem đúng code của Phần 1, mở commit `b4e6f08`.
+
 ## 3. Bảng đối chiếu Web và React Native
 
 | Web | React Native | Cần nhớ |
