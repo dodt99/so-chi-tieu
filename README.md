@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# Sổ Chi Tiêu
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App quản lý thu chi cá nhân, viết bằng React Native (Expo SDK 58, TypeScript). Đây là dự án để học React Native dành cho người đã quen làm web frontend.
 
-## Get started
+- [Lộ trình 8 phần](docs/00-lo-trinh.md)
+- [Phần 1: Nền tảng](docs/01-nen-tang.md) (đã xong, bắt đầu đọc từ đây)
 
-1. Install dependencies
+## Chạy app
+
+Cần Node.js từ 22.13 (hoặc từ 24.3) và một chiếc điện thoại. Chưa cần cài Xcode hay Android Studio.
+
+1. Cài thư viện:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Cài app **Expo Go** từ App Store hoặc Google Play.
+
+3. Nếu dùng **iPhone**, đăng nhập cùng một tài khoản Expo trên máy tính và trong Expo Go (Android bỏ qua bước này):
+
+   ```bash
+   npx expo login
+   ```
+
+4. Chạy dev server:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+5. Quét mã QR: Android quét trong Expo Go, iPhone quét bằng app Camera. Điện thoại và máy tính phải cùng mạng Wi-Fi.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Nếu mạng chặn kết nối giữa hai máy (hay gặp ở công ty, quán cà phê):
 
 ```bash
-npm run reset-project
+npx expo start --tunnel
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Nhấn `w` trong terminal để xem nhanh trên trình duyệt. Bản web chỉ để xem thử: nó không có tai thỏ, bàn phím ảo hay cảm giác cuộn thật.
 
-### Other setup steps
+### Lỗi "Project is incompatible with this version of Expo Go"
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Mỗi bản Expo Go chỉ chạy một phiên bản SDK, còn dự án này dùng SDK 58. Khi store cập nhật Expo Go lên SDK 59, bạn sẽ gặp lỗi này:
 
-## Learn more
+- **Android**: tải bản Expo Go cho SDK 58 tại <https://expo.dev/go>.
+- **iPhone**: cần nâng dự án lên SDK 59.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Lệnh khác
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Lệnh | Việc |
+| --- | --- |
+| `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm run lint` | Kiểm tra ESLint |
+| `npx expo install <tên>` | Cài thư viện đúng phiên bản hợp với SDK. Dùng lệnh này thay cho `npm install <tên>` |

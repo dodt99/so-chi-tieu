@@ -1,65 +1,51 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Design tokens. Ở web bạn sẽ đặt chúng trong CSS variables (:root { --bg: ... }).
+ * React Native không có CSS variables hay cascade, nên token chỉ là object JavaScript,
+ * và component tự chọn bộ màu qua hook `useColors()`.
  */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
-
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    background: '#F4F5F2',
+    surface: '#FFFFFF',
+    border: '#DDE1DC',
+    text: '#17201C',
+    textMuted: '#5A6660',
+    primary: '#0F5C45',
+    onPrimary: '#FFFFFF',
+    onPrimaryMuted: '#BFDDD2',
+    income: '#0B7049',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    background: '#101412',
+    surface: '#1B211E',
+    border: '#2C3430',
+    text: '#ECF1EE',
+    textMuted: '#9DAAA3',
+    primary: '#14513F',
+    onPrimary: '#FFFFFF',
+    onPrimaryMuted: '#A9CFC1',
+    income: '#63D1A6',
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColors = (typeof Colors)['light' | 'dark'];
+export type ColorName = keyof ThemeColors;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
+/**
+ * Số trong style của RN không có đơn vị "px". Chúng là dp/pt (density-independent pixel):
+ * 16 ở đây chiếm cùng kích thước vật lý trên màn 2x và 3x. Không có rem, em, vw, vh.
+ */
 export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const Radius = {
+  md: 12,
+  lg: 20,
+  /** Lớn hơn mọi chiều cao thực tế, nên luôn ra hình viên thuốc. */
+  full: 999,
+} as const;

@@ -1,98 +1,110 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from 'react';
+import { SectionList, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { AppText } from '@/components/app-text';
+import { BalanceCard } from '@/components/balance-card';
+import { FilterBar, type Filter } from '@/components/filter-bar';
+import { TransactionRow } from '@/components/transaction-row';
+import { Spacing } from '@/constants/theme';
+import { MOCK_TRANSACTIONS } from '@/data/mock-transactions';
+import { useColors } from '@/hooks/use-colors';
+import { formatDayLabel } from '@/lib/date';
+import { formatVnd } from '@/lib/format';
+import { groupByDay, summarize } from '@/lib/transactions';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function HomeScreen() {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const [filter, setFilter] = useState<Filter>('all');
+
+  // Không cần useMemo: React Compiler đang bật (app.json > experiments.reactCompiler)
+  // và tự ghi nhớ các phép tính bên dưới.
+  //
+  // Còn một lỗi cố ý để lại: `now` cũng bị ghi nhớ, nên app mở qua nửa đêm vẫn hiện
+  // "Hôm nay" của ngày hôm trước. Xem bài tập 4 trong docs/01-nen-tang.md.
+  const now = new Date();
+  const summary = summarize(MOCK_TRANSACTIONS);
+  const visible =
+    filter === 'all' ? MOCK_TRANSACTIONS : MOCK_TRANSACTIONS.filter((t) => t.type === filter);
+  const sections = groupByDay(visible);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    // Tai thỏ và thanh trạng thái đè lên app. Đẩy cả danh sách xuống dưới chúng,
+    // nhờ vậy tiêu đề ngày khi dính lại sẽ dính ngay dưới thanh trạng thái.
+    <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <SectionList
+        sections={sections}
+        keyExtractor={(transaction) => transaction.id}
+        renderItem={({ item }) => <TransactionRow transaction={item} />}
+        renderSectionHeader={({ section }) => (
+          <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}>
+            <AppText variant="bodyStrong" role="heading">
+              {formatDayLabel(section.date, now)}
+            </AppText>
+            <AppText variant="caption" color="textMuted">
+              {formatVnd(section.net)}
+            </AppText>
+          </View>
+        )}
+        // Mặc định iOS dính, Android không. Ghi rõ để hai bên giống nhau.
+        stickySectionHeadersEnabled
+        ItemSeparatorComponent={Separator}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <AppText variant="title" role="heading">
+              Sổ Chi Tiêu
+            </AppText>
+            <BalanceCard {...summary} />
+            <FilterBar value={filter} onChange={setFilter} />
+          </View>
+        }
+        ListEmptyComponent={
+          <AppText color="textMuted" style={styles.empty}>
+            Chưa có giao dịch nào.
+          </AppText>
+        }
+        // `style` là khung nhìn, `contentContainerStyle` là phần nội dung cuộn bên trong.
+        // Cộng insets.bottom vào nội dung để dòng cuối không bị thanh Home che, mà lúc cuộn
+        // danh sách vẫn chạy tràn xuống sát mép dưới.
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.lg }]}
+      />
+    </View>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
+function Separator() {
+  const colors = useColors();
+  return <View style={[styles.separator, { backgroundColor: colors.border }]} />;
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
+    // Thay cho height: 100vh. Phần tử gốc đã cao bằng màn hình, flex: 1 là lấp đầy nó.
     flex: 1,
-    justifyContent: 'center',
+  },
+  content: {
+    paddingHorizontal: Spacing.md,
+  },
+  header: {
+    gap: Spacing.md,
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.sm,
+  },
+  sectionHeader: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    paddingVertical: Spacing.sm,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  separator: {
+    // Nét mảnh nhất màn hình vẽ được (1 pixel vật lý). borderWidth: 1 trên máy 3x là 3 pixel.
+    height: StyleSheet.hairlineWidth,
+    // Thụt vào cho thẳng với chữ: icon 44 + khoảng cách 16.
+    marginLeft: 44 + Spacing.md,
   },
-  title: {
+  empty: {
     textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    paddingVertical: Spacing.xl,
   },
 });

@@ -1,0 +1,43 @@
+# Lộ trình học React Native qua app Sổ Chi Tiêu
+
+App quản lý thu chi trông đơn giản nhưng chạm gần hết những gì một app thật cần: danh sách dài, form và bàn phím, lưu dữ liệu khi không có mạng, camera, thông báo, khoá vân tay, đồng bộ server, phát hành lên store.
+
+React, TypeScript, state và gọi API thì bạn đã biết, nên lộ trình không dạy lại. Trọng tâm là những chỗ mobile **khác** web.
+
+## Tổng quan
+
+| Phần | Bạn có gì sau phần này | Học được gì | Trạng thái |
+| --- | --- | --- | --- |
+| [1. Nền tảng](01-nen-tang.md) | Màn hình chính: số dư, danh sách theo ngày, bộ lọc, dark mode | Component gốc, StyleSheet, flexbox, safe area, SectionList | **Xong** |
+| 2. Điều hướng | Tab, màn hình chi tiết, modal thêm giao dịch | Expo Router, Stack/Tabs/modal, params có kiểu, deep link, nút Back Android | Chưa làm |
+| 3. Form và state | Thêm, sửa giao dịch | TextInput, bàn phím ảo, validate, Zustand | Chưa làm |
+| 4. Lưu trữ trên máy | Tắt app mở lại vẫn còn dữ liệu, lọc theo tháng | SQLite, migration, vòng đời app | Chưa làm |
+| 5. Cử chỉ và chuyển động | Vuốt để xoá, biểu đồ chi tiêu, rung phản hồi | Reanimated, Gesture Handler, UI thread và JS thread | Chưa làm |
+| 6. Tính năng của máy | Chụp hoá đơn, nhắc ghi chép mỗi tối, khoá bằng vân tay/Face ID | Xin quyền, camera, thông báo, sinh trắc học, development build | Chưa làm |
+| 7. Server và offline | Đăng nhập, đồng bộ nhiều máy | TanStack Query, SecureStore, xử lý mất mạng, hàng đợi đồng bộ | Chưa làm |
+| 8. Kiểm thử và phát hành | File cài đặt thật, sẵn sàng lên store | Jest, Testing Library, đo hiệu năng, EAS Build, cập nhật OTA | Chưa làm |
+
+## Vì sao theo thứ tự này
+
+- **Phần 1 đến 3** cho bạn một app dùng được. Phần lớn thói quen từ web cần sửa nằm ở đây.
+- **Phần 4 đến 6** là chỗ mobile tách hẳn khỏi web: dữ liệu nằm trên máy, cử chỉ chạy 60–120 khung hình/giây, và hệ điều hành quyết định app được làm gì.
+- **Phần 7 và 8** là việc của một app đi làm thật.
+
+Từ phần 1 đến phần 5, app Expo Go là đủ. Đến phần 6 mới cần tự build app riêng (development build), và bài học sẽ hướng dẫn cách làm.
+
+## Cách học mỗi phần
+
+1. Chạy app trên điện thoại thật và bấm thử trước khi đọc code.
+2. Đọc bài học trong `docs/`, mở song song các file theo thứ tự bài đề nghị.
+3. Làm bài tập. Phần này quan trọng nhất: đọc hiểu code và tự viết được là hai việc khác nhau.
+4. Chỗ nào chưa rõ thì hỏi, xong mới sang phần kế tiếp.
+
+## Công nghệ đã chọn
+
+| Việc | Chọn | Lý do |
+| --- | --- | --- |
+| Framework | Expo | Tài liệu React Native khuyên dùng framework, và Expo là lựa chọn phổ biến nhất. Gần giống quan hệ giữa React và Next.js |
+| Điều hướng | Expo Router | Route theo file như Next.js, deep link có sẵn |
+| Style | StyleSheet thuần | Nên hiểu cách RN dàn layout trước. Sau này chuyển sang NativeWind (Tailwind cho RN) rất nhanh |
+| State | Zustand | Nhỏ, API giống bản web |
+| Database | expo-sqlite | SQL thật, chạy offline, có trong Expo Go |

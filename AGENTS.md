@@ -1,5 +1,14 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## About this project
+
+This is a learning project for an experienced web frontend developer. Work through it phase by phase.
+
+- `docs/00-lo-trinh.md` is the roadmap and tracks which phase is done. Implement one phase at a time, only when asked.
+- Each phase ships with a lesson in `docs/`, in the format of `docs/01-nen-tang.md`: what was built, reading order, concepts compared with web, pitfalls, exercises.
+- UI text, docs and code comments are in Vietnamese. Identifiers are in English.
+- Comments explain why, and how React Native differs from web. They do not restate the code.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo SDK, Expo Services, or React Native API:
