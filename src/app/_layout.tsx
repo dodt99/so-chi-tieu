@@ -40,8 +40,14 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      {/* Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)". Chỉ giữ mũi tên. */}
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack
+        screenOptions={{
+          // Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)". Chỉ giữ mũi tên.
+          headerBackButtonDisplayMode: 'minimal',
+          // Từ iOS 26, thanh tiêu đề mặc định trong suốt và nội dung chui xuống bên dưới nó.
+          // Tắt đi để nội dung luôn bắt đầu ngay dưới thanh tiêu đề, giống nhau trên cả hai nền tảng.
+          headerTransparent: false,
+        }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
         <Stack.Screen

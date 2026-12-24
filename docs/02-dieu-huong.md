@@ -129,6 +129,11 @@ Cách xử lý: để `Pressable` trống và đặt style vào `View` bên tron
 
 **Chữ tiếng Việt bị cắt dấu.** Nhiều thư viện tính chiều cao vừa khít chữ tiếng Anh. Nhãn tab "Giao dịch" mất dấu nặng cho tới khi chia lại chiều cao trong `(tabs)/_layout.tsx`. Luôn thử với chữ có dấu như "ộ", "ị", "Ẩ".
 
+**Nội dung chui dưới thanh tiêu đề trên iPhone.** Từ iOS 26, thanh tiêu đề của Stack mặc định trong suốt (kiểu Liquid Glass), nên phần đầu màn hình bị che. Có hai cách xử lý:
+
+- `headerTransparent: false`: thanh tiêu đề đặc, nội dung bắt đầu bên dưới nó. Dự án này chọn cách này vì iOS và Android giống nhau.
+- `contentInsetAdjustmentBehavior="automatic"` trên `ScrollView` hoặc `FlatList`: giữ hiệu ứng trong suốt, iOS tự đẩy nội dung xuống. iOS cũng tự cộng phần thanh Home, nên phải bỏ `insets.bottom`.
+
 **Tiêu đề nút Back hiện "(tabs)".** iOS lấy tên màn hình trước làm chữ cạnh mũi tên. `headerBackButtonDisplayMode: 'minimal'` chỉ giữ mũi tên.
 
 ## 7. Bài tập
