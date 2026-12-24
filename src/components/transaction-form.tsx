@@ -15,11 +15,12 @@ import { AppText } from '@/components/app-text';
 import { ChoiceBar, type Choice } from '@/components/choice-bar';
 import { DateStepper } from '@/components/date-stepper';
 import { HeaderButton } from '@/components/header-button';
+import { TextButton } from '@/components/text-button';
 import { CATEGORIES, CATEGORY_IDS } from '@/constants/categories';
 import { Radius, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
-import { confirm } from '@/lib/confirm';
+import { confirm, showError } from '@/lib/confirm';
 import { formatAmount } from '@/lib/format';
 import {
   hasChanges,
@@ -41,7 +42,9 @@ const CATEGORY_CHOICES = CATEGORY_IDS.map((id) => ({ value: id, ...CATEGORIES[id
 type TransactionFormProps = {
   /** Bỏ trống là thêm mới. */
   transaction?: Transaction;
-  onSave: (draft: TransactionDraft) => void;
+  onSave: (draft: TransactionDraft) => Promise<void>;
+  /** Có thì hiện nút xoá. */
+  onDelete?: () => Promise<void>;
 };
 
 /**
@@ -50,7 +53,7 @@ type TransactionFormProps = {
  * Không có thẻ <form>, nên cũng không có onSubmit, FormData hay `required` của trình duyệt.
  * Mọi thứ đi qua state và onPress.
  */
-export function TransactionForm({ transaction, onSave }: TransactionFormProps) {
+export function TransactionForm({ transaction, onSave, onDelete }: TransactionFormProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -64,7 +67,7 @@ export function TransactionForm({ transaction, onSave }: TransactionFormProps) {
 
   const amountRef = useRef<TextInputInstance>(null);
   const noteRef = useRef<TextInputInstance>(null);
-  const savedRef = useRef(false);
+  const busyRef = useRef(false);
 
   // Kiểm tra lại mỗi lần render, nhưng chỉ báo lỗi sau khi đã bấm Lưu một lần.
   // Nhờ vậy vừa sửa xong ô nào là lỗi ở ô đó tự biến mất.
@@ -89,10 +92,10 @@ export function TransactionForm({ transaction, onSave }: TransactionFormProps) {
     }),
   );
 
-  const save = () => {
+  const save = async () => {
     // Màn hình vẫn nhận chạm trong lúc trượt xuống. Chạm "Lưu" hai lần thật nhanh sẽ lưu
     // thành hai giao dịch. Dùng ref vì nó đổi ngay, còn state phải chờ lần render sau.
-    if (savedRef.current) return;
+    if (busyRef.current) return;
 
     if (!result.ok) {
       setAttempted(true);
@@ -102,12 +105,41 @@ export function TransactionForm({ transaction, onSave }: TransactionFormProps) {
       return;
     }
 
-    savedRef.current = true;
+    busyRef.current = true;
+    try {
+      await onSave(result.draft);
+    } catch (error) {
+      // Ghi xuống máy có thể hỏng, ví dụ khi hết dung lượng. Ở lại form để người dùng không mất
+      // những gì đã nhập, và mở khoá nút Lưu cho họ thử lại.
+      console.error(error);
+      busyRef.current = false;
+      showError('Chưa lưu được', 'Những gì bạn nhập vẫn còn đây. Hãy thử lại.');
+      return;
+    }
+
     setLeaving(true);
     allowLeaving();
-    onSave(result.draft);
     router.back();
   };
+
+  const remove = (deleteTransaction: () => Promise<void>) =>
+    confirm({
+      title: 'Xoá giao dịch này?',
+      message: 'Bạn không thể hoàn tác.',
+      cancelLabel: 'Giữ lại',
+      confirmLabel: 'Xoá',
+      onConfirm: () => {
+        setLeaving(true);
+        allowLeaving();
+        // Rời đi trước rồi mới xoá. Xoá trước thì màn hình chi tiết bên dưới mất dữ liệu ngay
+        // lúc đang hiện, và người dùng thấy loé dòng "Giao dịch này không còn tồn tại".
+        router.dismissTo('/');
+        deleteTransaction().catch((error) => {
+          console.error(error);
+          showError('Chưa xoá được', 'Giao dịch vẫn còn trong sổ. Hãy thử lại.');
+        });
+      },
+    });
 
   return (
     <>
@@ -191,6 +223,10 @@ export function TransactionForm({ transaction, onSave }: TransactionFormProps) {
         <Field label="Ngày">
           <DateStepper value={values.date} now={now} onChange={(date) => change({ date })} />
         </Field>
+
+        {onDelete && (
+          <TextButton label="Xoá giao dịch" color="danger" onPress={() => remove(onDelete)} />
+        )}
       </ScrollView>
     </>
   );

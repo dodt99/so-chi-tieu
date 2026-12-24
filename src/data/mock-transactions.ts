@@ -1,8 +1,9 @@
+import { addDays } from '@/lib/date';
 import type { CategoryId, Transaction, TransactionType } from '@/types/transaction';
 
 /**
- * Dữ liệu giả, giờ chỉ còn dùng làm giá trị ban đầu của store. Phần 4 sẽ thay bằng SQLite.
- * Ngày được tính lùi từ hôm nay để lúc nào mở app cũng có nhóm "Hôm nay" và "Hôm qua".
+ * Dữ liệu mẫu, chỉ được thêm khi người dùng bấm "Thêm dữ liệu mẫu" lúc sổ còn trống.
+ * Ngày được tính lùi từ hôm nay để có sẵn nhóm "Hôm nay", "Hôm qua" và vài tháng trước.
  */
 type MockRow = [
   daysAgo: number,
@@ -37,13 +38,20 @@ const ROWS: MockRow[] = [
   [8, '11:45', 'expense', 215_000, 'bills', 'Cước internet'],
   [8, '19:30', 'expense', 347_000, 'shopping', 'Đi siêu thị'],
   [8, '20:10', 'expense', 90_000, 'other', 'Quà sinh nhật'],
+  [33, '12:00', 'expense', 75_000, 'food', 'Bánh xèo'],
+  [34, '19:00', 'expense', 520_000, 'shopping', 'Giày chạy bộ'],
+  [35, '08:00', 'income', 22_000_000, 'salary', 'Lương tháng trước'],
+  [35, '08:30', 'expense', 5_500_000, 'bills', 'Tiền thuê nhà'],
+  [36, '18:20', 'expense', 80_000, 'transport', 'Đổ xăng'],
+  [65, '08:00', 'income', 22_000_000, 'salary', 'Lương'],
+  [65, '08:30', 'expense', 5_500_000, 'bills', 'Tiền thuê nhà'],
+  [66, '20:00', 'expense', 1_150_000, 'health', 'Khám răng'],
 ];
 
-export const MOCK_TRANSACTIONS: Transaction[] = ROWS.map(
-  ([daysAgo, time, type, amount, categoryId, note], index) => {
+export function createMockTransactions(now: Date): Transaction[] {
+  return ROWS.map(([daysAgo, time, type, amount, categoryId, note], index) => {
     const [hours, minutes] = time.split(':').map(Number);
-    const date = new Date();
-    date.setDate(date.getDate() - daysAgo);
+    const date = addDays(now, -daysAgo);
     date.setHours(hours, minutes, 0, 0);
 
     return {
@@ -54,5 +62,5 @@ export const MOCK_TRANSACTIONS: Transaction[] = ROWS.map(
       note,
       occurredAt: date.toISOString(),
     };
-  },
-);
+  });
+}

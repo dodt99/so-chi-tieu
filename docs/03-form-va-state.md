@@ -2,6 +2,8 @@
 
 Từ phần này app bắt đầu có ích: bạn thêm và sửa được giao dịch, số dư và thống kê đổi theo. Lời giải bài tập nằm ở [03-loi-giai.md](03-loi-giai.md).
 
+> Từ Phần 4, store đọc và ghi qua SQLite, và nút xoá đã có sẵn. Muốn xem đúng code của Phần 3, mở commit `8be1c7d`.
+
 Phần này có thêm hai thư viện, nên lấy code về xong phải chạy:
 
 ```bash

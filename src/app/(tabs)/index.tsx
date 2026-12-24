@@ -7,7 +7,9 @@ import { ADD_BUTTON_SPACE, AddButton } from '@/components/add-button';
 import { AppText } from '@/components/app-text';
 import { BalanceCard } from '@/components/balance-card';
 import { CategoryButton } from '@/components/category-button';
+import { EmptyLedger } from '@/components/empty-ledger';
 import { FilterBar, type Filter } from '@/components/filter-bar';
+import { MonthStepper } from '@/components/month-stepper';
 import { TransactionRow } from '@/components/transaction-row';
 import { isCategoryId } from '@/constants/categories';
 import { Spacing } from '@/constants/theme';
@@ -15,7 +17,8 @@ import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
 import { formatDayLabel } from '@/lib/date';
 import { formatVnd } from '@/lib/format';
-import { groupByDay, summarize } from '@/lib/transactions';
+import { groupByDay, inMonth, summarize } from '@/lib/transactions';
+import { useMonth } from '@/store/month';
 import { useTransactions } from '@/store/transactions';
 
 export default function HomeScreen() {
@@ -24,17 +27,21 @@ export default function HomeScreen() {
   const now = useNow();
   const transactions = useTransactions((state) => state.transactions);
 
-  // Hai bộ lọc, hai chỗ cất:
+  // Ba bộ lọc, ba chỗ cất:
   // - Thu/Chi chỉ màn hình này quan tâm, nên là state bình thường.
   // - Danh mục do màn hình khác chọn giúp (modal, tab Thống kê), nên nằm trong params của URL.
+  // - Tháng thì cả hai tab cùng đọc và cùng đổi, nên nằm trong store.
   const [filter, setFilter] = useState<Filter>('all');
   const params = useLocalSearchParams<{ category?: string }>();
   const categoryId = isCategoryId(params.category) ? params.category : null;
+  const month = useMonth();
 
   // Không cần useMemo: React Compiler đang bật (app.json > experiments.reactCompiler)
   // và tự ghi nhớ các phép tính bên dưới.
-  const summary = summarize(transactions);
-  const visible = transactions.filter(
+  const { balance } = summarize(transactions);
+  const monthly = inMonth(transactions, month);
+  const { income, expense } = summarize(monthly);
+  const visible = monthly.filter(
     (transaction) =>
       (filter === 'all' || transaction.type === filter) &&
       (categoryId === null || transaction.categoryId === categoryId),
@@ -70,14 +77,21 @@ export default function HomeScreen() {
               </AppText>
               <CategoryButton categoryId={categoryId} />
             </View>
-            <BalanceCard {...summary} />
+            <BalanceCard balance={balance} income={income} expense={expense} month={month} />
+            <MonthStepper />
             <FilterBar value={filter} onChange={setFilter} />
           </View>
         }
         ListEmptyComponent={
-          <AppText color="textMuted" style={styles.empty}>
-            Không có giao dịch nào khớp bộ lọc.
-          </AppText>
+          transactions.length === 0 ? (
+            <EmptyLedger />
+          ) : (
+            <AppText color="textMuted" style={styles.empty}>
+              {monthly.length === 0
+                ? 'Tháng này chưa có giao dịch nào.'
+                : 'Không có giao dịch nào khớp bộ lọc.'}
+            </AppText>
+          )
         }
         // Phần 1 cộng thêm insets.bottom ở đây để tránh thanh Home. Giờ thanh tab nằm dưới cùng
         // và đã tự chừa chỗ đó, cộng nữa sẽ thừa một khoảng trống.

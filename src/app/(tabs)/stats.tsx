@@ -4,11 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
+import { MonthStepper } from '@/components/month-stepper';
 import { CATEGORIES } from '@/constants/categories';
 import { Radius, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { formatVnd } from '@/lib/format';
-import { expensesByCategory, type CategoryTotal } from '@/lib/transactions';
+import { expensesByCategory, inMonth, type CategoryTotal } from '@/lib/transactions';
+import { useMonth } from '@/store/month';
 import { useTransactions } from '@/store/transactions';
 
 export default function StatsScreen() {
@@ -18,7 +20,7 @@ export default function StatsScreen() {
   // Tính tổng ở đây, đừng tính bên trong selector: selector trả về mảng mới mỗi lần gọi
   // sẽ làm Zustand tưởng dữ liệu luôn thay đổi và render lại vô tận.
   const transactions = useTransactions((state) => state.transactions);
-  const totals = expensesByCategory(transactions);
+  const totals = expensesByCategory(inMonth(transactions, useMonth()));
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -27,7 +29,12 @@ export default function StatsScreen() {
         <AppText variant="title" role="heading">
           Thống kê
         </AppText>
-        <AppText color="textMuted">Chi theo danh mục. Chạm để xem giao dịch.</AppText>
+        <MonthStepper />
+        <AppText color="textMuted">
+          {totals.length > 0
+            ? 'Chi theo danh mục. Chạm để xem giao dịch.'
+            : 'Tháng này chưa có khoản chi nào.'}
+        </AppText>
         {totals.map((item) => (
           <CategoryBar key={item.categoryId} {...item} />
         ))}

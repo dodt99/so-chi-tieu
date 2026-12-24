@@ -1,8 +1,16 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { LoadError } from '@/components/load-error';
 import { useColors } from '@/hooks/use-colors';
+import { useLoadTransactions } from '@/hooks/use-load-transactions';
+
+// Giữ màn hình chờ của hệ điều hành cho tới khi đọc xong dữ liệu. Phải gọi ở cấp module:
+// gọi trong component thì đã muộn, màn hình chờ kịp tắt và người dùng thấy loé một trang trống.
+SplashScreen.preventAutoHideAsync();
 
 /**
  * Khi mở thẳng một màn hình con bằng deep link, ví dụ sochitieu://filter, luôn đặt cụm tab
@@ -23,6 +31,15 @@ export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
   const colors = useColors();
   const base = isDark ? DarkTheme : DefaultTheme;
+  const { status, retry } = useLoadTransactions();
+
+  useEffect(() => {
+    // Lỗi cũng phải tắt, nếu không người dùng kẹt mãi ở màn hình chờ.
+    if (status !== 'loading') SplashScreen.hide();
+  }, [status]);
+
+  if (status === 'loading') return null;
+  if (status === 'error') return <LoadError onRetry={retry} />;
 
   // Theme này dành cho phần khung do thư viện điều hướng vẽ: thanh tiêu đề, thanh tab, nền.
   // Không khai báo nền ở đây thì lúc chuyển màn hình trong dark mode sẽ loé lên màu khác.

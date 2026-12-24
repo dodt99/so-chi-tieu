@@ -1,4 +1,4 @@
-import { toDayKey } from '@/lib/date';
+import { toDayKey, toMonthKey } from '@/lib/date';
 import type { CategoryId, Transaction } from '@/types/transaction';
 
 /** Đúng hình dạng SectionList cần: mỗi section phải có mảng `data`, còn lại tuỳ mình thêm. */
@@ -15,6 +15,11 @@ export type Summary = {
   expense: number;
   balance: number;
 };
+
+/** `month` có dạng "YYYY-MM", tính theo giờ của máy. */
+export function inMonth(transactions: Transaction[], month: string): Transaction[] {
+  return transactions.filter(({ occurredAt }) => toMonthKey(new Date(occurredAt)) === month);
+}
 
 export function summarize(transactions: Transaction[]): Summary {
   let income = 0;

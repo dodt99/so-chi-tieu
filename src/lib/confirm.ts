@@ -25,3 +25,13 @@ export function confirm({ title, message, cancelLabel, confirmLabel, onConfirm }
     { text: confirmLabel, style: 'destructive', onPress: onConfirm },
   ]);
 }
+
+/** Thông báo chỉ có một nút đóng, dùng khi một thao tác thất bại. */
+export function showError(title: string, message: string) {
+  if (Platform.OS === 'web') {
+    window.alert(`${title}\n${message}`);
+    return;
+  }
+
+  Alert.alert(title, message);
+}

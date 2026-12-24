@@ -12,6 +12,26 @@ export function toDayKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Khoá "YYYY-MM" theo giờ của máy. */
+export function toMonthKey(date: Date): string {
+  return toDayKey(date).slice(0, 7);
+}
+
+/**
+ * Luôn tính từ ngày 1. Lấy ngày hiện tại rồi setMonth(+1) thì 31/1 thành 31/2, JavaScript tự
+ * đẩy tiếp sang 3/3, và người dùng thấy tháng 2 biến mất.
+ */
+export function addMonths(month: string, months: number): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return toMonthKey(new Date(year, monthNumber - 1 + months, 1));
+}
+
+/** "2026-12" → "Tháng 12/2026" */
+export function formatMonth(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return `Tháng ${monthNumber}/${year}`;
+}
+
 /**
  * Cộng trừ ngày theo lịch, giữ nguyên giờ phút.
  * Không cộng 24 * 60 * 60 * 1000: ở nước có đổi giờ mùa hè, một ngày có thể dài 23 hoặc 25 tiếng.

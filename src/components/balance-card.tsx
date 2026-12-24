@@ -4,10 +4,19 @@ import { AppText } from '@/components/app-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { formatVnd } from '@/lib/format';
-import type { Summary } from '@/lib/transactions';
 
-export function BalanceCard({ income, expense, balance }: Summary) {
+type BalanceCardProps = {
+  /** Số dư tính trên toàn bộ giao dịch, không theo tháng đang xem. */
+  balance: number;
+  income: number;
+  expense: number;
+  /** "YYYY-MM", tháng của hai số thu và chi. */
+  month: string;
+};
+
+export function BalanceCard({ balance, income, expense, month }: BalanceCardProps) {
   const colors = useColors();
+  const monthNumber = Number(month.slice(5));
 
   return (
     <View style={[styles.card, { backgroundColor: colors.primary }]}>
@@ -20,8 +29,8 @@ export function BalanceCard({ income, expense, balance }: Summary) {
       </AppText>
 
       <View style={styles.row}>
-        <Stat label="Thu" value={income} />
-        <Stat label="Chi" value={expense} />
+        <Stat label={`Thu tháng ${monthNumber}`} value={income} />
+        <Stat label={`Chi tháng ${monthNumber}`} value={expense} />
       </View>
     </View>
   );

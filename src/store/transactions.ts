@@ -1,7 +1,14 @@
 import { randomUUID } from 'expo-crypto';
 import { create } from 'zustand';
 
-import { MOCK_TRANSACTIONS } from '@/data/mock-transactions';
+import { createMockTransactions } from '@/data/mock-transactions';
+import {
+  deleteTransaction,
+  insertTransaction,
+  insertTransactions,
+  selectTransactions,
+  updateTransaction,
+} from '@/db/transactions';
 import type { Transaction } from '@/types/transaction';
 
 /** Giao dịch chưa có `id`: thứ mà form tạo ra. */
@@ -9,27 +16,50 @@ export type TransactionDraft = Omit<Transaction, 'id'>;
 
 type TransactionsStore = {
   transactions: Transaction[];
-  add: (draft: TransactionDraft) => void;
-  update: (id: string, draft: TransactionDraft) => void;
+  /** Đọc từ máy lên, gọi một lần lúc mở app. */
+  load: () => Promise<void>;
+  add: (draft: TransactionDraft) => Promise<void>;
+  addSamples: () => Promise<void>;
+  update: (id: string, draft: TransactionDraft) => Promise<void>;
+  remove: (id: string) => Promise<void>;
 };
 
 /**
- * Zustand chạy trên RN y hệt trên web, vì nó chỉ là JavaScript, không đụng tới DOM.
+ * SQLite giữ dữ liệu thật. Store là bản sao trong bộ nhớ, để giao diện đọc ngay không phải chờ.
  *
- * Dữ liệu nằm trong bộ nhớ: tắt hẳn app là mất. Trên web bạn còn localStorage, RN không có.
- * Phần 4 sẽ cất vào SQLite.
+ * Hành động nào cũng ghi xuống máy TRƯỚC, xong mới đổi bản sao. Làm ngược lại thì khi ghi hỏng
+ * (hết dung lượng chẳng hạn), màn hình vẫn báo đã lưu mà mở lại app thì mất.
  */
 export const useTransactions = create<TransactionsStore>()((set) => ({
-  transactions: MOCK_TRANSACTIONS,
+  transactions: [],
 
-  add: (draft) =>
-    set((state) => ({
-      // Hermes không có sẵn crypto.randomUUID() như trình duyệt, nên cần expo-crypto.
-      transactions: [...state.transactions, { ...draft, id: randomUUID() }],
-    })),
+  load: async () => {
+    set({ transactions: await selectTransactions() });
+  },
 
-  update: (id, draft) =>
+  add: async (draft) => {
+    // Hermes không có sẵn crypto.randomUUID() như trình duyệt, nên cần expo-crypto.
+    const transaction = { ...draft, id: randomUUID() };
+    await insertTransaction(transaction);
+    set((state) => ({ transactions: [...state.transactions, transaction] }));
+  },
+
+  addSamples: async () => {
+    const samples = createMockTransactions(new Date());
+    await insertTransactions(samples);
+    set((state) => ({ transactions: [...state.transactions, ...samples] }));
+  },
+
+  update: async (id, draft) => {
+    const transaction = { ...draft, id };
+    await updateTransaction(transaction);
     set((state) => ({
-      transactions: state.transactions.map((item) => (item.id === id ? { ...draft, id } : item)),
-    })),
+      transactions: state.transactions.map((item) => (item.id === id ? transaction : item)),
+    }));
+  },
+
+  remove: async (id) => {
+    await deleteTransaction(id);
+    set((state) => ({ transactions: state.transactions.filter((item) => item.id !== id) }));
+  },
 }));
