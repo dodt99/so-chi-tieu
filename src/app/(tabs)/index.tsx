@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ADD_BUTTON_SPACE, AddButton } from '@/components/add-button';
 import { AppText } from '@/components/app-text';
 import { BalanceCard } from '@/components/balance-card';
 import { CategoryButton } from '@/components/category-button';
@@ -10,17 +11,18 @@ import { FilterBar, type Filter } from '@/components/filter-bar';
 import { TransactionRow } from '@/components/transaction-row';
 import { isCategoryId } from '@/constants/categories';
 import { Spacing } from '@/constants/theme';
-import { MOCK_TRANSACTIONS } from '@/data/mock-transactions';
 import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
 import { formatDayLabel } from '@/lib/date';
 import { formatVnd } from '@/lib/format';
 import { groupByDay, summarize } from '@/lib/transactions';
+import { useTransactions } from '@/store/transactions';
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const now = useNow();
+  const transactions = useTransactions((state) => state.transactions);
 
   // Hai bộ lọc, hai chỗ cất:
   // - Thu/Chi chỉ màn hình này quan tâm, nên là state bình thường.
@@ -31,8 +33,8 @@ export default function HomeScreen() {
 
   // Không cần useMemo: React Compiler đang bật (app.json > experiments.reactCompiler)
   // và tự ghi nhớ các phép tính bên dưới.
-  const summary = summarize(MOCK_TRANSACTIONS);
-  const visible = MOCK_TRANSACTIONS.filter(
+  const summary = summarize(transactions);
+  const visible = transactions.filter(
     (transaction) =>
       (filter === 'all' || transaction.type === filter) &&
       (categoryId === null || transaction.categoryId === categoryId),
@@ -81,6 +83,7 @@ export default function HomeScreen() {
         // và đã tự chừa chỗ đó, cộng nữa sẽ thừa một khoảng trống.
         contentContainerStyle={styles.content}
       />
+      <AddButton />
     </View>
   );
 }
@@ -97,7 +100,7 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingBottom: ADD_BUTTON_SPACE,
   },
   header: {
     gap: Spacing.md,

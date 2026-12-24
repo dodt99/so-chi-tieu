@@ -14,6 +14,7 @@ export const Colors = {
     onPrimary: '#FFFFFF',
     onPrimaryMuted: '#BFDDD2',
     income: '#0B7049',
+    danger: '#B3261E',
   },
   dark: {
     background: '#101412',
@@ -25,6 +26,7 @@ export const Colors = {
     onPrimary: '#FFFFFF',
     onPrimaryMuted: '#A9CFC1',
     income: '#63D1A6',
+    danger: '#F2938C',
   },
 } as const;
 

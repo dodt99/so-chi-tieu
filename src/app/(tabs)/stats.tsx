@@ -6,15 +6,19 @@ import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
 import { CATEGORIES } from '@/constants/categories';
 import { Radius, Spacing } from '@/constants/theme';
-import { MOCK_TRANSACTIONS } from '@/data/mock-transactions';
 import { useColors } from '@/hooks/use-colors';
 import { formatVnd } from '@/lib/format';
 import { expensesByCategory, type CategoryTotal } from '@/lib/transactions';
+import { useTransactions } from '@/store/transactions';
 
 export default function StatsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const totals = expensesByCategory(MOCK_TRANSACTIONS);
+
+  // Tính tổng ở đây, đừng tính bên trong selector: selector trả về mảng mới mỗi lần gọi
+  // sẽ làm Zustand tưởng dữ liệu luôn thay đổi và render lại vô tận.
+  const transactions = useTransactions((state) => state.transactions);
+  const totals = expensesByCategory(transactions);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: insets.top }]}>

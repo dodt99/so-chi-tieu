@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon, type IconName } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
+import { HeaderButton } from '@/components/header-button';
 import { CATEGORIES, CATEGORY_IDS, isCategoryId } from '@/constants/categories';
 import { Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
@@ -27,7 +28,9 @@ export default function FilterScreen() {
       {/* Màn hình tự sửa options của chính nó. Android đã có mũi tên Back trên thanh tiêu đề,
           còn modal của iOS thì không có nút nào, chỉ vuốt xuống được. */}
       {Platform.OS === 'ios' && (
-        <Stack.Screen options={{ headerRight: () => <CloseButton onPress={router.back} /> }} />
+        <Stack.Screen
+          options={{ headerRight: () => <HeaderButton label="Đóng" onPress={router.back} /> }}
+        />
       )}
       <ScrollView
         role="radiogroup"
@@ -49,16 +52,6 @@ export default function FilterScreen() {
         ))}
       </ScrollView>
     </>
-  );
-}
-
-function CloseButton({ onPress }: { onPress: () => void }) {
-  return (
-    <Pressable role="button" onPress={onPress} hitSlop={12} style={styles.close}>
-      <AppText variant="bodyStrong" color="income">
-        Đóng
-      </AppText>
-    </Pressable>
   );
 }
 
@@ -99,9 +92,6 @@ function Option({ label, icon, selected, onPress }: OptionProps) {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing.md,
-  },
-  close: {
-    paddingHorizontal: Spacing.sm,
   },
   option: {
     minHeight: 56,

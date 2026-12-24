@@ -1,0 +1,27 @@
+import { Alert, Platform } from 'react-native';
+
+type ConfirmOptions = {
+  title: string;
+  message: string;
+  cancelLabel: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+};
+
+/**
+ * Hộp thoại hỏi lại của hệ điều hành. Khác window.confirm() ở chỗ không chặn code đang chạy:
+ * hàm trả về ngay, câu trả lời đến sau qua `onPress`.
+ */
+export function confirm({ title, message, cancelLabel, confirmLabel, onConfirm }: ConfirmOptions) {
+  // Bản web của Alert là một hàm rỗng, gọi vào không có gì hiện ra.
+  if (Platform.OS === 'web') {
+    if (window.confirm(`${title}\n${message}`)) onConfirm();
+    return;
+  }
+
+  Alert.alert(title, message, [
+    { text: cancelLabel, style: 'cancel' },
+    // iOS tô đỏ nút "destructive". Android bỏ qua style này.
+    { text: confirmLabel, style: 'destructive', onPress: onConfirm },
+  ]);
+}

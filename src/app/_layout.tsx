@@ -17,7 +17,7 @@ export const unstable_settings = {
  *
  *   (tabs)            hai tab, tự lo phần điều hướng bên trong
  *   transaction/[id]  chồng lên trên và che cả thanh tab
- *   filter            trượt từ dưới lên dạng modal
+ *   filter, new, edit trượt từ dưới lên dạng modal
  */
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
@@ -50,6 +50,14 @@ export default function RootLayout() {
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
+        <Stack.Screen
+          name="transaction/new"
+          options={{ title: 'Thêm giao dịch', presentation: 'modal' }}
+        />
+        <Stack.Screen
+          name="transaction/[id]/edit"
+          options={{ title: 'Sửa giao dịch', presentation: 'modal' }}
+        />
         <Stack.Screen
           name="filter"
           options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}

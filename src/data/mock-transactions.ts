@@ -1,7 +1,7 @@
 import type { CategoryId, Transaction, TransactionType } from '@/types/transaction';
 
 /**
- * Dữ liệu giả cho Phần 1. Phần 3 sẽ thay bằng store, Phần 4 thay bằng SQLite.
+ * Dữ liệu giả, giờ chỉ còn dùng làm giá trị ban đầu của store. Phần 4 sẽ thay bằng SQLite.
  * Ngày được tính lùi từ hôm nay để lúc nào mở app cũng có nhóm "Hôm nay" và "Hôm qua".
  */
 type MockRow = [

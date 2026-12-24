@@ -37,7 +37,8 @@ export function TransactionRow({ transaction, caption }: TransactionRowProps) {
 
             <View style={styles.content}>
               <AppText variant="bodyStrong" numberOfLines={1}>
-                {transaction.note}
+                {/* Ghi chú không bắt buộc. Bỏ trống thì lấy tên danh mục làm tiêu đề. */}
+                {transaction.note || category.label}
               </AppText>
               <AppText variant="caption" color="textMuted">
                 {caption ?? `${category.label} · ${formatTime(new Date(transaction.occurredAt))}`}

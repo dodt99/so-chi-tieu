@@ -12,12 +12,21 @@ export function toDayKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/**
+ * Cộng trừ ngày theo lịch, giữ nguyên giờ phút.
+ * Không cộng 24 * 60 * 60 * 1000: ở nước có đổi giờ mùa hè, một ngày có thể dài 23 hoặc 25 tiếng.
+ */
+export function addDays(date: Date, days: number): Date {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+}
+
 export function formatDayLabel(date: Date, now: Date): string {
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
   const key = toDayKey(date);
 
   if (key === toDayKey(now)) return 'Hôm nay';
-  if (key === toDayKey(yesterday)) return 'Hôm qua';
+  if (key === toDayKey(addDays(now, -1))) return 'Hôm qua';
   return `${WEEKDAYS[date.getDay()]}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
 }
 
