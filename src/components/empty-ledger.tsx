@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
     paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.md,
   },
   message: {
     textAlign: 'center',

@@ -22,6 +22,7 @@ import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
 import { confirm, showError } from '@/lib/confirm';
 import { formatAmount } from '@/lib/format';
+import { success } from '@/lib/haptics';
 import {
   hasChanges,
   parseAmount,
@@ -117,6 +118,7 @@ export function TransactionForm({ transaction, onSave, onDelete }: TransactionFo
       return;
     }
 
+    success();
     setLeaving(true);
     allowLeaving();
     router.back();

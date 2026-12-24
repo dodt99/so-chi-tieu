@@ -15,6 +15,7 @@ export const Colors = {
     onPrimaryMuted: '#BFDDD2',
     income: '#0B7049',
     danger: '#B3261E',
+    onDanger: '#FFFFFF',
   },
   dark: {
     background: '#101412',
@@ -27,6 +28,7 @@ export const Colors = {
     onPrimaryMuted: '#A9CFC1',
     income: '#63D1A6',
     danger: '#F2938C',
+    onDanger: '#101412',
   },
 } as const;
 
@@ -46,6 +48,7 @@ export const Spacing = {
 } as const;
 
 export const Radius = {
+  sm: 3,
   md: 12,
   lg: 20,
   /** Lớn hơn mọi chiều cao thực tế, nên luôn ra hình viên thuốc. */

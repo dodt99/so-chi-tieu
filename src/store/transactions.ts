@@ -22,6 +22,8 @@ type TransactionsStore = {
   addSamples: () => Promise<void>;
   update: (id: string, draft: TransactionDraft) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  /** Đưa giao dịch vừa xoá trở lại, giữ nguyên `id`. */
+  restore: (transaction: Transaction) => Promise<void>;
 };
 
 /**
@@ -61,5 +63,10 @@ export const useTransactions = create<TransactionsStore>()((set) => ({
   remove: async (id) => {
     await deleteTransaction(id);
     set((state) => ({ transactions: state.transactions.filter((item) => item.id !== id) }));
+  },
+
+  restore: async (transaction) => {
+    await insertTransaction(transaction);
+    set((state) => ({ transactions: [...state.transactions, transaction] }));
   },
 }));

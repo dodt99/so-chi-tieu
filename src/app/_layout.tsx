@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { LoadError } from '@/components/load-error';
 import { useColors } from '@/hooks/use-colors';
@@ -56,32 +57,36 @@ export default function RootLayout() {
   };
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <Stack
-        screenOptions={{
-          // Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)". Chỉ giữ mũi tên.
-          headerBackButtonDisplayMode: 'minimal',
-          // Từ iOS 26, thanh tiêu đề mặc định trong suốt và nội dung chui xuống bên dưới nó.
-          // Tắt đi để nội dung luôn bắt đầu ngay dưới thanh tiêu đề, giống nhau trên cả hai nền tảng.
-          headerTransparent: false,
-        }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
-        <Stack.Screen
-          name="transaction/new"
-          options={{ title: 'Thêm giao dịch', presentation: 'modal' }}
-        />
-        <Stack.Screen
-          name="transaction/[id]/edit"
-          options={{ title: 'Sửa giao dịch', presentation: 'modal' }}
-        />
-        <Stack.Screen
-          name="filter"
-          options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}
-        />
-      </Stack>
-      {/* Màu của giờ, pin, sóng trên cùng. "auto": chữ tối trên nền sáng và ngược lại. */}
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    // Mọi cử chỉ của Gesture Handler phải nằm trong thẻ này. Quên nó thì app báo lỗi ngay khi
+    // mở màn hình có cử chỉ. Nó cũng là một View, và tự có sẵn flex: 1.
+    <GestureHandlerRootView>
+      <ThemeProvider value={navigationTheme}>
+        <Stack
+          screenOptions={{
+            // Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)". Chỉ giữ mũi tên.
+            headerBackButtonDisplayMode: 'minimal',
+            // Từ iOS 26, thanh tiêu đề mặc định trong suốt và nội dung chui xuống bên dưới nó.
+            // Tắt đi để nội dung luôn bắt đầu ngay dưới thanh tiêu đề, giống nhau trên cả hai nền tảng.
+            headerTransparent: false,
+          }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
+          <Stack.Screen
+            name="transaction/new"
+            options={{ title: 'Thêm giao dịch', presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="transaction/[id]/edit"
+            options={{ title: 'Sửa giao dịch', presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="filter"
+            options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}
+          />
+        </Stack>
+        {/* Màu của giờ, pin, sóng trên cùng. "auto": chữ tối trên nền sáng và ngược lại. */}
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

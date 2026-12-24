@@ -12,7 +12,7 @@ React, TypeScript, state và gọi API thì bạn đã biết, nên lộ trình 
 | [2. Điều hướng](02-dieu-huong.md) | Tab, màn hình chi tiết, modal lọc theo danh mục | Expo Router, Stack/Tabs/modal, params có kiểu, deep link, nút Back Android | **Xong** |
 | [3. Form và state](03-form-va-state.md) | Modal thêm và sửa giao dịch | TextInput, bàn phím ảo, validate, Zustand | **Xong** |
 | [4. Lưu trữ trên máy](04-luu-tru.md) | Tắt app mở lại vẫn còn dữ liệu, lọc theo tháng, xoá giao dịch | SQLite, migration, vòng đời app | **Xong** |
-| 5. Cử chỉ và chuyển động | Vuốt để xoá, biểu đồ chi tiêu, rung phản hồi | Reanimated, Gesture Handler, UI thread và JS thread | Chưa làm |
+| [5. Cử chỉ và chuyển động](05-cu-chi-va-chuyen-dong.md) | Vuốt để xoá, hoàn tác, biểu đồ chi tiêu, rung phản hồi | Reanimated, Gesture Handler, UI thread và JS thread | **Xong** |
 | 6. Tính năng của máy | Chụp hoá đơn, nhắc ghi chép mỗi tối, khoá bằng vân tay/Face ID | Xin quyền, camera, thông báo, sinh trắc học, development build | Chưa làm |
 | 7. Server và offline | Đăng nhập, đồng bộ nhiều máy | TanStack Query, SecureStore, xử lý mất mạng, hàng đợi đồng bộ | Chưa làm |
 | 8. Kiểm thử và phát hành | File cài đặt thật, sẵn sàng lên store | Jest, Testing Library, đo hiệu năng, EAS Build, cập nhật OTA | Chưa làm |

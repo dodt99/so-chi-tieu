@@ -26,6 +26,12 @@ export function addMonths(month: string, months: number): string {
   return toMonthKey(new Date(year, monthNumber - 1 + months, 1));
 }
 
+/** Ngày 0 của tháng sau chính là ngày cuối của tháng này. */
+export function daysInMonth(month: string): number {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return new Date(year, monthNumber, 0).getDate();
+}
+
 /** "2026-12" → "Tháng 12/2026" */
 export function formatMonth(month: string): string {
   const [year, monthNumber] = month.split('-').map(Number);

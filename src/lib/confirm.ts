@@ -1,5 +1,7 @@
 import { Alert, Platform } from 'react-native';
 
+import { failure } from '@/lib/haptics';
+
 type ConfirmOptions = {
   title: string;
   message: string;
@@ -28,6 +30,8 @@ export function confirm({ title, message, cancelLabel, confirmLabel, onConfirm }
 
 /** Thông báo chỉ có một nút đóng, dùng khi một thao tác thất bại. */
 export function showError(title: string, message: string) {
+  failure();
+
   if (Platform.OS === 'web') {
     window.alert(`${title}\n${message}`);
     return;

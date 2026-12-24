@@ -1,4 +1,4 @@
-import { toDayKey, toMonthKey } from '@/lib/date';
+import { daysInMonth, toDayKey, toMonthKey } from '@/lib/date';
 import type { CategoryId, Transaction } from '@/types/transaction';
 
 /** Đúng hình dạng SectionList cần: mỗi section phải có mảng `data`, còn lại tuỳ mình thêm. */
@@ -54,6 +54,17 @@ export function groupByDay(transactions: Transaction[]): DaySection[] {
   }
 
   return [...sections.values()];
+}
+
+/** Tổng chi từng ngày của tháng, phần tử 0 là ngày 1. Ngày không chi vẫn có mặt với giá trị 0. */
+export function expensesByDay(transactions: Transaction[], month: string): number[] {
+  const totals = new Array<number>(daysInMonth(month)).fill(0);
+
+  for (const { type, amount, occurredAt } of inMonth(transactions, month)) {
+    if (type === 'expense') totals[new Date(occurredAt).getDate() - 1] += amount;
+  }
+
+  return totals;
 }
 
 export type CategoryTotal = {

@@ -14,6 +14,19 @@ export function formatVnd(amount: number): string {
   return `${formatAmount(amount)}\u00A0₫`;
 }
 
+const compactFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
+
+/**
+ * 2500000 → "2,5 tr". Dùng cho trục biểu đồ, nơi không đủ chỗ viết đầy đủ.
+ * Tự viết thay vì dùng `notation: 'compact'`, vì mỗi máy viết tắt một kiểu.
+ */
+export function formatCompactVnd(amount: number): string {
+  if (amount >= 1e9) return `${compactFormatter.format(amount / 1e9)}\u00A0tỷ`;
+  if (amount >= 1e6) return `${compactFormatter.format(amount / 1e6)}\u00A0tr`;
+  if (amount >= 1e3) return `${compactFormatter.format(amount / 1e3)}k`;
+  return compactFormatter.format(amount);
+}
+
 export function formatSignedVnd(type: TransactionType, amount: number): string {
   return `${type === 'income' ? '+' : '-'}${formatVnd(amount)}`;
 }

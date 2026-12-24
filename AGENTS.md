@@ -9,6 +9,8 @@ This is a learning project for an experienced web frontend developer. Work throu
 - Each lesson also has a solutions file, such as `docs/01-loi-giai.md`. Run the solutions before publishing them.
 - The learner runs the app locally in Expo Go for SDK 58. Until phase 6, only add native modules that Expo Go bundles.
 - `MIGRATIONS` in `src/db/database.ts` is append-only: the learner's phone already holds a database, so never edit an existing entry.
+- Read and write shared values with `.get()` / `.set()`, not `.value`: Reanimated recommends it when React Compiler is on, and ESLint does not flag it.
+- Swipe to delete is off on web. To test it in a browser, lift the `Platform.OS === 'web'` check in `src/components/transaction-row.tsx` in a copy and send touch events, not mouse events.
 - UI text, docs and code comments are in Vietnamese. Identifiers are in English.
 - Comments explain why, and how React Native differs from web. They do not restate the code.
 

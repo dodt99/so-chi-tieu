@@ -1,8 +1,9 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
+import { SwipeToDelete } from '@/components/swipe-to-delete';
 import { CATEGORIES } from '@/constants/categories';
 import { Radius, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
@@ -14,21 +15,29 @@ type TransactionRowProps = {
   transaction: Transaction;
   /** Dòng chữ nhỏ bên dưới. Mặc định là danh mục và giờ. */
   caption?: string;
+  /** Có thì vuốt trái để xoá được. Trả về false nếu chưa xoá được. */
+  onDelete?: () => Promise<boolean>;
 };
 
-export function TransactionRow({ transaction, caption }: TransactionRowProps) {
+export function TransactionRow({ transaction, caption, onDelete }: TransactionRowProps) {
   const colors = useColors();
   const category = CATEGORIES[transaction.categoryId];
   const isIncome = transaction.type === 'income';
 
-  return (
+  const row = (
     // `asChild` giống Slot của Radix: Link không tự vẽ gì, chỉ gắn onPress và role vào phần tử con.
     <Link href={{ pathname: '/transaction/[id]', params: { id: transaction.id } }} asChild>
       {/*
         Hiệu ứng nhấn đặt ở View bên trong, không đặt ở Pressable. Link trộn `style` của nó với
         style của con theo kiểu object, nên style dạng hàm ({ pressed }) => ... sẽ bị mất.
       */}
-      <Pressable>
+      <Pressable
+        // Người dùng trình đọc màn hình không vuốt dòng được, vì vuốt ngang là cử chỉ của trình đọc.
+        // Khai báo thêm hành động để họ xoá được ngay từ danh sách.
+        {...(onDelete && {
+          accessibilityActions: [{ name: 'delete', label: 'Xoá' }],
+          onAccessibilityAction: onDelete,
+        })}>
         {({ pressed }) => (
           <View style={[styles.row, pressed && styles.pressed]}>
             <View style={[styles.icon, { backgroundColor: colors.surface }]}>
@@ -53,9 +62,22 @@ export function TransactionRow({ transaction, caption }: TransactionRowProps) {
       </Pressable>
     </Link>
   );
+
+  // Trình duyệt hiểu kéo một liên kết là kéo-thả, và giành mất cử chỉ. Bản web chỉ để xem nhanh,
+  // nên ở đó xoá bằng nút trong form sửa.
+  if (!onDelete || Platform.OS === 'web') return row;
+
+  return (
+    <SwipeToDelete onDelete={onDelete}>
+      <View style={styles.inset}>{row}</View>
+    </SwipeToDelete>
+  );
 }
 
 const styles = StyleSheet.create({
+  inset: {
+    paddingHorizontal: Spacing.md,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

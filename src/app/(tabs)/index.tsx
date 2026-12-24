@@ -11,21 +11,27 @@ import { EmptyLedger } from '@/components/empty-ledger';
 import { FilterBar, type Filter } from '@/components/filter-bar';
 import { MonthStepper } from '@/components/month-stepper';
 import { TransactionRow } from '@/components/transaction-row';
-import { isCategoryId } from '@/constants/categories';
+import { UndoBar } from '@/components/undo-bar';
+import { CATEGORIES, isCategoryId } from '@/constants/categories';
 import { Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
+import { showError } from '@/lib/confirm';
 import { formatDayLabel } from '@/lib/date';
 import { formatVnd } from '@/lib/format';
 import { groupByDay, inMonth, summarize } from '@/lib/transactions';
 import { useMonth } from '@/store/month';
 import { useTransactions } from '@/store/transactions';
+import type { Transaction } from '@/types/transaction';
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const now = useNow();
   const transactions = useTransactions((state) => state.transactions);
+  const remove = useTransactions((state) => state.remove);
+  const restore = useTransactions((state) => state.restore);
+  const [deleted, setDeleted] = useState<Transaction | null>(null);
 
   // Ba bộ lọc, ba chỗ cất:
   // - Thu/Chi chỉ màn hình này quan tâm, nên là state bình thường.
@@ -48,6 +54,32 @@ export default function HomeScreen() {
   );
   const sections = groupByDay(visible);
 
+  // Xoá thật ngay, rồi cho 5 giây để đổi ý. Hộp hỏi lại sau mỗi lần vuốt thì quá phiền, còn đợi
+  // hết 5 giây mới xoá thì app bị tắt giữa chừng là dòng đó hiện lại.
+  const deleteRow = async (transaction: Transaction) => {
+    try {
+      await remove(transaction.id);
+    } catch (error) {
+      console.error(error);
+      showError('Chưa xoá được', 'Giao dịch vẫn còn trong sổ. Hãy thử lại.');
+      return false;
+    }
+    setDeleted(transaction);
+    return true;
+  };
+
+  const undo = async (transaction: Transaction) => {
+    setDeleted(null);
+    try {
+      await restore(transaction);
+    } catch (error) {
+      console.error(error);
+      // Cho hiện lại thanh Hoàn tác để còn thử được lần nữa.
+      setDeleted(transaction);
+      showError('Chưa khôi phục được', 'Hãy bấm Hoàn tác lần nữa.');
+    }
+  };
+
   return (
     // Tai thỏ và thanh trạng thái đè lên app. Đẩy cả danh sách xuống dưới chúng,
     // nhờ vậy tiêu đề ngày khi dính lại sẽ dính ngay dưới thanh trạng thái.
@@ -55,7 +87,9 @@ export default function HomeScreen() {
       <SectionList
         sections={sections}
         keyExtractor={(transaction) => transaction.id}
-        renderItem={({ item }) => <TransactionRow transaction={item} />}
+        renderItem={({ item }) => (
+          <TransactionRow transaction={item} onDelete={() => deleteRow(item)} />
+        )}
         renderSectionHeader={({ section }) => (
           <View style={[styles.sectionHeader, { backgroundColor: colors.background }]}>
             <AppText variant="bodyStrong" role="heading">
@@ -98,6 +132,15 @@ export default function HomeScreen() {
         contentContainerStyle={styles.content}
       />
       <AddButton />
+      {deleted && (
+        <UndoBar
+          // Xoá tiếp dòng khác thì coi như một thanh mới, đếm lại từ đầu.
+          key={deleted.id}
+          message={`Đã xoá “${deleted.note || CATEGORIES[deleted.categoryId].label}”`}
+          onUndo={() => undo(deleted)}
+          onDismiss={() => setDeleted(null)}
+        />
+      )}
     </View>
   );
 }
@@ -113,11 +156,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: Spacing.md,
+    // Không đặt lề ngang ở đây mà để từng phần tự lo: dòng giao dịch phải trải hết bề ngang thì
+    // lúc vuốt mới trượt ra tới mép màn hình.
     paddingBottom: ADD_BUTTON_SPACE,
   },
   header: {
     gap: Spacing.md,
+    paddingHorizontal: Spacing.md,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.sm,
   },
@@ -135,15 +180,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
   },
   separator: {
     // Nét mảnh nhất màn hình vẽ được (1 pixel vật lý). borderWidth: 1 trên máy 3x là 3 pixel.
     height: StyleSheet.hairlineWidth,
-    // Thụt vào cho thẳng với chữ: icon 44 + khoảng cách 16.
-    marginLeft: 44 + Spacing.md,
+    // Thụt vào cho thẳng với chữ: lề 16 + icon 44 + khoảng cách 16.
+    marginLeft: Spacing.md + 44 + Spacing.md,
+    marginRight: Spacing.md,
   },
   empty: {
     textAlign: 'center',
     paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.md,
   },
 });
