@@ -5,9 +5,11 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AppLock } from '@/components/app-lock';
 import { LoadError } from '@/components/load-error';
 import { useColors } from '@/hooks/use-colors';
-import { useLoadTransactions } from '@/hooks/use-load-transactions';
+import { useLoadApp } from '@/hooks/use-load-app';
+import { useReminderLink } from '@/hooks/use-reminder-link';
 
 // Giữ màn hình chờ của hệ điều hành cho tới khi đọc xong dữ liệu. Phải gọi ở cấp module:
 // gọi trong component thì đã muộn, màn hình chờ kịp tắt và người dùng thấy loé một trang trống.
@@ -24,15 +26,16 @@ export const unstable_settings = {
 /**
  * Layout gốc là một Stack: mỗi lần push là chồng thêm một màn hình, màn hình cũ vẫn sống bên dưới.
  *
- *   (tabs)            hai tab, tự lo phần điều hướng bên trong
- *   transaction/[id]  chồng lên trên và che cả thanh tab
- *   filter, new, edit trượt từ dưới lên dạng modal
+ *   (tabs)                    ba tab, tự lo phần điều hướng bên trong
+ *   transaction/[id]          chồng lên trên và che cả thanh tab
+ *   transaction/[id]/receipt  chồng thêm một lớp nữa để xem trọn ảnh hoá đơn
+ *   filter, new, edit         trượt từ dưới lên dạng modal
  */
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
   const colors = useColors();
   const base = isDark ? DarkTheme : DefaultTheme;
-  const { status, retry } = useLoadTransactions();
+  const { status, retry } = useLoadApp();
 
   useEffect(() => {
     // Lỗi cũng phải tắt, nếu không người dùng kẹt mãi ở màn hình chờ.
@@ -61,32 +64,44 @@ export default function RootLayout() {
     // mở màn hình có cử chỉ. Nó cũng là một View, và tự có sẵn flex: 1.
     <GestureHandlerRootView>
       <ThemeProvider value={navigationTheme}>
-        <Stack
-          screenOptions={{
-            // Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)". Chỉ giữ mũi tên.
-            headerBackButtonDisplayMode: 'minimal',
-            // Từ iOS 26, thanh tiêu đề mặc định trong suốt và nội dung chui xuống bên dưới nó.
-            // Tắt đi để nội dung luôn bắt đầu ngay dưới thanh tiêu đề, giống nhau trên cả hai nền tảng.
-            headerTransparent: false,
-          }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
-          <Stack.Screen
-            name="transaction/new"
-            options={{ title: 'Thêm giao dịch', presentation: 'modal' }}
-          />
-          <Stack.Screen
-            name="transaction/[id]/edit"
-            options={{ title: 'Sửa giao dịch', presentation: 'modal' }}
-          />
-          <Stack.Screen
-            name="filter"
-            options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}
-          />
-        </Stack>
+        <AppLock>
+          <Stack
+            screenOptions={{
+              // Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)".
+              // Chỉ giữ mũi tên.
+              headerBackButtonDisplayMode: 'minimal',
+              // Từ iOS 26, thanh tiêu đề mặc định trong suốt và nội dung chui xuống bên dưới nó.
+              // Tắt đi để nội dung luôn bắt đầu ngay dưới thanh tiêu đề, giống nhau trên cả hai
+              // nền tảng.
+              headerTransparent: false,
+            }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
+            <Stack.Screen name="transaction/[id]/receipt" options={{ title: 'Ảnh hoá đơn' }} />
+            <Stack.Screen
+              name="transaction/new"
+              options={{ title: 'Thêm giao dịch', presentation: 'modal' }}
+            />
+            <Stack.Screen
+              name="transaction/[id]/edit"
+              options={{ title: 'Sửa giao dịch', presentation: 'modal' }}
+            />
+            <Stack.Screen
+              name="filter"
+              options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}
+            />
+          </Stack>
+          <ReminderLink />
+        </AppLock>
         {/* Màu của giờ, pin, sóng trên cùng. "auto": chữ tối trên nền sáng và ngược lại. */}
         <StatusBar style="auto" />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
+}
+
+/** Đặt sau Stack để lúc nó chạy thì đã có màn hình mà điều hướng tới. */
+function ReminderLink() {
+  useReminderLink();
+  return null;
 }

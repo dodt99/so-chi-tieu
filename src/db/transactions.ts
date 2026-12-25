@@ -13,13 +13,15 @@ type TransactionRow = {
   categoryId: string;
   note: string;
   occurredAt: string;
+  receipt: string | null;
 };
 
 export async function selectTransactions(): Promise<Transaction[]> {
   const db = await getDatabase();
   // Cột trong SQL quen viết snake_case, trong TypeScript quen viết camelCase. AS đổi tên giúp.
   const rows = await db.getAllAsync<TransactionRow>(
-    `SELECT id, type, amount, category_id AS categoryId, note, occurred_at AS occurredAt
+    `SELECT id, type, amount, category_id AS categoryId, note, occurred_at AS occurredAt,
+            receipt
      FROM transactions`,
   );
   return rows.map(toTransaction);
@@ -44,7 +46,7 @@ export async function updateTransaction(transaction: Transaction): Promise<void>
   await db.runAsync(
     `UPDATE transactions
      SET type = $type, amount = $amount, category_id = $categoryId, note = $note,
-         occurred_at = $occurredAt
+         occurred_at = $occurredAt, receipt = $receipt
      WHERE id = $id`,
     toParams(transaction),
   );
@@ -57,8 +59,8 @@ export async function deleteTransaction(id: string): Promise<void> {
 
 async function insert(db: SQLiteDatabase, transaction: Transaction) {
   await db.runAsync(
-    `INSERT INTO transactions (id, type, amount, category_id, note, occurred_at)
-     VALUES ($id, $type, $amount, $categoryId, $note, $occurredAt)`,
+    `INSERT INTO transactions (id, type, amount, category_id, note, occurred_at, receipt)
+     VALUES ($id, $type, $amount, $categoryId, $note, $occurredAt, $receipt)`,
     toParams(transaction),
   );
 }
@@ -67,7 +69,8 @@ async function insert(db: SQLiteDatabase, transaction: Transaction) {
  * Luôn truyền giá trị qua tham số, không ghép vào chuỗi SQL. Ngoài chuyện SQL injection,
  * một ghi chú bình thường như "Ăn ở McDonald's" cũng đủ làm hỏng câu lệnh vì dấu nháy đơn.
  */
-function toParams({ id, type, amount, categoryId, note, occurredAt }: Transaction) {
+function toParams(transaction: Transaction) {
+  const { id, type, amount, categoryId, note, occurredAt, receipt } = transaction;
   return {
     $id: id,
     $type: type,
@@ -75,6 +78,7 @@ function toParams({ id, type, amount, categoryId, note, occurredAt }: Transactio
     $categoryId: categoryId,
     $note: note,
     $occurredAt: occurredAt,
+    $receipt: receipt,
   };
 }
 

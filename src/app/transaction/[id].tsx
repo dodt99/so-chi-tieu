@@ -1,11 +1,12 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppIcon } from '@/components/app-icon';
 import { AppText } from '@/components/app-text';
 import { HeaderButton } from '@/components/header-button';
 import { NotFound } from '@/components/not-found';
+import { ReceiptImage } from '@/components/receipt-image';
 import { TransactionRow } from '@/components/transaction-row';
 import { CATEGORIES } from '@/constants/categories';
 import { Radius, Spacing } from '@/constants/theme';
@@ -13,6 +14,7 @@ import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
 import { formatDayLabel, formatFullDate, formatTime } from '@/lib/date';
 import { formatSignedVnd } from '@/lib/format';
+import { receiptUri } from '@/lib/receipts';
 import { useTransactions } from '@/store/transactions';
 
 export default function TransactionScreen() {
@@ -81,6 +83,25 @@ export default function TransactionScreen() {
           <Field label="Giờ" value={formatTime(date)} />
         </View>
 
+        {transaction.receipt && (
+          <View style={styles.receipt}>
+            <AppText variant="bodyStrong" role="heading">
+              Ảnh hoá đơn
+            </AppText>
+            <Link href={{ pathname: '/transaction/[id]/receipt', params: { id } }} asChild>
+              <Pressable aria-label="Xem trọn ảnh hoá đơn">
+                <ReceiptImage
+                  // Đổi ảnh khác ở màn hình sửa thì quên lỗi của ảnh cũ đi.
+                  key={transaction.receipt}
+                  uri={receiptUri(transaction.receipt)}
+                  contentFit="cover"
+                  style={styles.receiptImage}
+                />
+              </Pressable>
+            </Link>
+          </View>
+        )}
+
         {related.length > 0 && (
           <View>
             <AppText variant="bodyStrong" role="heading">
@@ -137,6 +158,13 @@ const styles = StyleSheet.create({
   card: {
     gap: Spacing.md,
     padding: Spacing.md,
+    borderRadius: Radius.md,
+  },
+  receipt: {
+    gap: Spacing.sm,
+  },
+  receiptImage: {
+    height: 200,
     borderRadius: Radius.md,
   },
   field: {

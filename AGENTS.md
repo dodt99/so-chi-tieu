@@ -7,10 +7,13 @@ This is a learning project for an experienced web frontend developer. Work throu
 - `docs/00-lo-trinh.md` is the roadmap and tracks which phase is done. Implement one phase at a time, only when asked.
 - Each phase ships with a lesson in `docs/`, in the format of `docs/01-nen-tang.md`: what was built, reading order, concepts compared with web, pitfalls, exercises.
 - Each lesson also has a solutions file, such as `docs/01-loi-giai.md`. Run the solutions before publishing them.
-- The learner runs the app locally in Expo Go for SDK 58. Until phase 6, only add native modules that Expo Go bundles.
+- The learner runs the app locally in Expo Go for SDK 58. Only add native modules that Expo Go bundles, and do not add `expo-dev-client` to `main`: it makes `npx expo start` stop opening Expo Go.
 - `MIGRATIONS` in `src/db/database.ts` is append-only: the learner's phone already holds a database, so never edit an existing entry.
 - Read and write shared values with `.get()` / `.set()`, not `.value`: Reanimated recommends it when React Compiler is on, and ESLint does not flag it.
 - Swipe to delete is off on web. To test it in a browser, lift the `Platform.OS === 'web'` check in `src/components/transaction-row.tsx` in a copy and send touch events, not mouse events.
+- App lock and reminders are off on web. To test them in a browser, use a copy, alias `expo-notifications` and `expo-local-authentication` to stubs in Metro's `resolveRequest`, and lift the web checks.
+- Open the SQLite databases one after another, never with `Promise.all`: on web, expo-sqlite mixes up connections opened at the same time.
+- Store only the file name of a receipt photo in the database. The app's path on iOS changes after an update.
 - UI text, docs and code comments are in Vietnamese. Identifiers are in English.
 - Comments explain why, and how React Native differs from web. They do not restate the code.
 

@@ -43,7 +43,7 @@ Dữ liệu nằm trong vùng riêng của Expo Go, nên gỡ Expo Go là mất.
 1. `src/db/database.ts`: mở database và nâng cấp cấu trúc.
 2. `src/db/transactions.ts`: toàn bộ SQL của app.
 3. `src/store/transactions.ts`: nối SQLite với Zustand.
-4. `src/hooks/use-load-transactions.ts` và `src/app/_layout.tsx`: đọc dữ liệu lúc mở app, giữ màn hình chờ, xử lý khi lỗi.
+4. `src/hooks/use-load-app.ts` và `src/app/_layout.tsx`: đọc dữ liệu lúc mở app, giữ màn hình chờ, xử lý khi lỗi.
 5. `src/store/month.ts` và `src/components/month-stepper.tsx`: tháng đang xem.
 6. `src/components/transaction-form.tsx`: hàm `save` giờ phải chờ, và có thể thất bại.
 
@@ -56,7 +56,7 @@ Dữ liệu nằm trong vùng riêng của Expo Go, nên gỡ Expo Go là mất.
 | Nhiều bản ghi, cần lọc và sắp xếp | `expo-sqlite` | IndexedDB, nhưng dùng SQL |
 | Vài giá trị lẻ: cài đặt, bản nháp | `expo-sqlite/kv-store` | `localStorage` |
 | Token, mật khẩu | `expo-secure-store` (Phần 7) | Cookie `HttpOnly` |
-| Ảnh, file | `expo-file-system` (Phần 6) | Không có thứ tương đương |
+| Ảnh, file | `expo-file-system` (Phần 6) | Origin Private File System |
 
 Trong các bài viết bạn sẽ gặp **AsyncStorage** rất nhiều. `kv-store` có cùng API, và có thêm hàm đồng bộ.
 

@@ -1,3 +1,4 @@
+import { receiptUri } from '@/lib/receipts';
 import type { TransactionDraft } from '@/store/transactions';
 import type { CategoryId, Transaction, TransactionType } from '@/types/transaction';
 
@@ -9,22 +10,40 @@ export type FormValues = {
   categoryId: CategoryId | null;
   note: string;
   date: Date;
+  /** Địa chỉ ảnh hoá đơn đang hiện trên form: ảnh đã lưu, hoặc ảnh tạm vừa chụp. */
+  photoUri: string | null;
 };
 
 export type FormErrors = Partial<Record<'amount' | 'categoryId', string>>;
 
-export type FormResult = { ok: true; draft: TransactionDraft } | { ok: false; errors: FormErrors };
+export type FormResult =
+  // Chưa có `receipt`: phải chép ảnh vào thư mục của app xong mới biết tên file. Form lo việc đó.
+  { ok: true; draft: Omit<TransactionDraft, 'receipt'> } | { ok: false; errors: FormErrors };
 
 /** 11 chữ số, tức dưới 100 tỉ. Dài hơn thì gần như chắc chắn là gõ nhầm. */
 const MAX_AMOUNT_DIGITS = 11;
 
 export function toFormValues(transaction?: Transaction): FormValues {
   if (!transaction) {
-    return { type: 'expense', amount: null, categoryId: null, note: '', date: new Date() };
+    return {
+      type: 'expense',
+      amount: null,
+      categoryId: null,
+      note: '',
+      date: new Date(),
+      photoUri: null,
+    };
   }
 
-  const { type, amount, categoryId, note, occurredAt } = transaction;
-  return { type, amount, categoryId, note, date: new Date(occurredAt) };
+  const { type, amount, categoryId, note, occurredAt, receipt } = transaction;
+  return {
+    type,
+    amount,
+    categoryId,
+    note,
+    date: new Date(occurredAt),
+    photoUri: receipt && receiptUri(receipt),
+  };
 }
 
 /**
@@ -58,6 +77,7 @@ export function hasChanges(initial: FormValues, current: FormValues): boolean {
     initial.amount !== current.amount ||
     initial.categoryId !== current.categoryId ||
     initial.note !== current.note ||
+    initial.photoUri !== current.photoUri ||
     // Hai object Date luôn khác nhau khi so bằng ===, phải so theo mốc thời gian.
     initial.date.getTime() !== current.date.getTime()
   );

@@ -16,6 +16,8 @@ const MIGRATIONS = [
     note TEXT NOT NULL,
     occurred_at TEXT NOT NULL
   )`,
+  // Tên file ảnh hoá đơn. Cho phép NULL: các giao dịch đã có trên máy đều chưa có ảnh.
+  `ALTER TABLE transactions ADD COLUMN receipt TEXT`,
 ];
 
 async function migrate(db: SQLiteDatabase) {

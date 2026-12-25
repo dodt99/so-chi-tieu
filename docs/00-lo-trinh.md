@@ -13,7 +13,7 @@ React, TypeScript, state và gọi API thì bạn đã biết, nên lộ trình 
 | [3. Form và state](03-form-va-state.md) | Modal thêm và sửa giao dịch | TextInput, bàn phím ảo, validate, Zustand | **Xong** |
 | [4. Lưu trữ trên máy](04-luu-tru.md) | Tắt app mở lại vẫn còn dữ liệu, lọc theo tháng, xoá giao dịch | SQLite, migration, vòng đời app | **Xong** |
 | [5. Cử chỉ và chuyển động](05-cu-chi-va-chuyen-dong.md) | Vuốt để xoá, hoàn tác, biểu đồ chi tiêu, rung phản hồi | Reanimated, Gesture Handler, UI thread và JS thread | **Xong** |
-| 6. Tính năng của máy | Chụp hoá đơn, nhắc ghi chép mỗi tối, khoá bằng vân tay/Face ID | Xin quyền, camera, thông báo, sinh trắc học, development build | Chưa làm |
+| [6. Tính năng của máy](06-tinh-nang-cua-may.md) | Chụp hoá đơn, nhắc ghi chép mỗi tối, khoá bằng vân tay/Face ID | Xin quyền, camera, thông báo, sinh trắc học, development build | **Xong** |
 | 7. Server và offline | Đăng nhập, đồng bộ nhiều máy | TanStack Query, SecureStore, xử lý mất mạng, hàng đợi đồng bộ | Chưa làm |
 | 8. Kiểm thử và phát hành | File cài đặt thật, sẵn sàng lên store | Jest, Testing Library, đo hiệu năng, EAS Build, cập nhật OTA | Chưa làm |
 
@@ -23,7 +23,7 @@ React, TypeScript, state và gọi API thì bạn đã biết, nên lộ trình 
 - **Phần 4 đến 6** là chỗ mobile tách hẳn khỏi web: dữ liệu nằm trên máy, cử chỉ chạy 60–120 khung hình/giây, và hệ điều hành quyết định app được làm gì.
 - **Phần 7 và 8** là việc của một app đi làm thật.
 
-Từ phần 1 đến phần 5, app Expo Go là đủ. Đến phần 6 mới cần tự build app riêng (development build), và bài học sẽ hướng dẫn cách làm.
+Từ phần 1 đến phần 6, app Expo Go là đủ. Bản đầu của lộ trình nói phần 6 bắt buộc phải tự build app riêng (development build), nhưng với SDK 58 thì chỉ Face ID trên iPhone mới cần. Bài 6 có hướng dẫn build cho ai muốn thử.
 
 ## Cách học mỗi phần
 

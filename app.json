@@ -8,9 +8,11 @@
     "scheme": "sochitieu",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.dodt99.sochitieu",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.dodt99.sochitieu",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -33,7 +35,29 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Chụp hoá đơn để đính vào giao dịch.",
+          "photosPermission": "Chọn ảnh hoá đơn có sẵn để đính vào giao dịch.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#0F5C45",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Mở khoá sổ bằng khuôn mặt, để người khác cầm máy cũng không xem được."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

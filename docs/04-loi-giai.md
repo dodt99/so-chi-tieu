@@ -14,6 +14,8 @@ Thêm vào **cuối** `MIGRATIONS` trong `src/db/database.ts`, không động t�
 - `NOT NULL` phải đi kèm `DEFAULT`, vì các dòng đang có cần một giá trị để điền vào cột mới. Nguy hiểm ở chỗ thiếu nó thì bảng **trống** vẫn chạy được, chỉ bảng đã có dữ liệu mới báo lỗi. Bạn cài mới để thử thì thấy ổn, còn người dùng cũ thì không mở được app.
 - Người cài mới chạy cả hai bước, và ra cùng cấu trúc với người nâng cấp.
 
+**Lưu ý khi sang Phần 6.** Phần 6 cũng thêm một bước, `ADD COLUMN receipt`. Nếu bạn đã chạy bài này trên điện thoại trước khi lấy code Phần 6, hãy giữ bước của bạn ở vị trí thứ 2 và đặt bước `receipt` ở vị trí thứ 3. Database trong máy chỉ nhớ con số "đã chạy 2 bước", không nhớ đó là hai bước nào.
+
 `src/types/transaction.ts`:
 
 ```ts

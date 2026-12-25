@@ -15,6 +15,7 @@ import { AppText } from '@/components/app-text';
 import { ChoiceBar, type Choice } from '@/components/choice-bar';
 import { DateStepper } from '@/components/date-stepper';
 import { HeaderButton } from '@/components/header-button';
+import { ReceiptField } from '@/components/receipt-field';
 import { TextButton } from '@/components/text-button';
 import { CATEGORIES, CATEGORY_IDS } from '@/constants/categories';
 import { Radius, Spacing } from '@/constants/theme';
@@ -23,6 +24,7 @@ import { useNow } from '@/hooks/use-now';
 import { confirm, showError } from '@/lib/confirm';
 import { formatAmount } from '@/lib/format';
 import { success } from '@/lib/haptics';
+import { saveReceipt } from '@/lib/receipts';
 import {
   hasChanges,
   parseAmount,
@@ -108,7 +110,10 @@ export function TransactionForm({ transaction, onSave, onDelete }: TransactionFo
 
     busyRef.current = true;
     try {
-      await onSave(result.draft);
+      // Chép ảnh trước, ghi database sau. Nếu app bị tắt giữa chừng thì chỉ thừa một file ảnh, lần
+      // mở sau sẽ được dọn. Làm ngược lại thì database trỏ tới một tấm ảnh không tồn tại.
+      const receipt = await resolveReceipt(values.photoUri);
+      await onSave({ ...result.draft, receipt });
     } catch (error) {
       // Ghi xuống máy có thể hỏng, ví dụ khi hết dung lượng. Ở lại form để người dùng không mất
       // những gì đã nhập, và mở khoá nút Lưu cho họ thử lại.
@@ -122,6 +127,14 @@ export function TransactionForm({ transaction, onSave, onDelete }: TransactionFo
     setLeaving(true);
     allowLeaving();
     router.back();
+  };
+
+  /** Từ ảnh đang hiện trên form ra tên file để ghi vào database. */
+  const resolveReceipt = async (photoUri: string | null) => {
+    if (photoUri === null) return null;
+    // Không đổi ảnh thì giữ nguyên file cũ, đừng chép thêm một bản.
+    if (transaction && photoUri === initial.photoUri) return transaction.receipt;
+    return saveReceipt(photoUri);
   };
 
   const remove = (deleteTransaction: () => Promise<void>) =>
@@ -224,6 +237,10 @@ export function TransactionForm({ transaction, onSave, onDelete }: TransactionFo
 
         <Field label="Ngày">
           <DateStepper value={values.date} now={now} onChange={(date) => change({ date })} />
+        </Field>
+
+        <Field label="Ảnh hoá đơn">
+          <ReceiptField value={values.photoUri} onChange={(photoUri) => change({ photoUri })} />
         </Field>
 
         {onDelete && (

@@ -22,4 +22,9 @@ export type Transaction = {
   note: string;
   /** Thời điểm phát sinh, chuỗi ISO 8601 theo UTC, ví dụ "2026-12-23T01:30:00.000Z". */
   occurredAt: string;
+  /**
+   * Tên file ảnh hoá đơn, ví dụ "3f2a….jpg", hoặc null nếu không có ảnh.
+   * Chỉ lưu TÊN, không lưu cả đường dẫn. Xem lý do trong src/lib/receipts.ts.
+   */
+  receipt: string | null;
 };

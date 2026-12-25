@@ -61,6 +61,7 @@ export function createMockTransactions(now: Date): Transaction[] {
       categoryId,
       note,
       occurredAt: date.toISOString(),
+      receipt: null,
     };
   });
 }
