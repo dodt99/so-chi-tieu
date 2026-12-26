@@ -18,6 +18,16 @@ const MIGRATIONS = [
   )`,
   // Tên file ảnh hoá đơn. Cho phép NULL: các giao dịch đã có trên máy đều chưa có ảnh.
   `ALTER TABLE transactions ADD COLUMN receipt TEXT`,
+  // Đồng bộ. pending mặc định là 1: mọi giao dịch đã có trên máy đều chưa từng được gửi đi.
+  // sync_state có nhiều nhất một dòng: sổ này của tài khoản nào, và đã nhận tới thay đổi thứ mấy.
+  `ALTER TABLE transactions ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE transactions ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE transactions ADD COLUMN pending INTEGER NOT NULL DEFAULT 1;
+   CREATE TABLE sync_state (
+     user_id TEXT NOT NULL,
+     email TEXT NOT NULL,
+     cursor INTEGER NOT NULL
+   )`,
 ];
 
 async function migrate(db: SQLiteDatabase) {
@@ -41,6 +51,22 @@ async function open(): Promise<SQLiteDatabase> {
   await db.execAsync('PRAGMA journal_mode = WAL');
   await migrate(db);
   return db;
+}
+
+let lastTask: Promise<unknown> = Promise.resolve();
+
+/**
+ * Chạy lần lượt từng việc ghi, việc sau đợi việc trước xong hẳn.
+ *
+ * Từ khi có đồng bộ, hai việc ghi có thể xảy ra cùng lúc: người dùng bấm Lưu đúng lúc dữ liệu từ
+ * server về. Cả app dùng chung một kết nối, nên lệnh của người dùng sẽ lọt vào giữa transaction
+ * của việc đồng bộ. Transaction đó mà hỏng và bị huỷ thì giao dịch vừa lưu cũng mất theo.
+ */
+export function inOrder<T>(task: () => Promise<T>): Promise<T> {
+  const result = lastTask.then(task);
+  // Việc này hỏng thì chỉ nơi gọi nó cần biết, việc kế tiếp vẫn phải chạy.
+  lastTask = result.catch(() => {});
+  return result;
 }
 
 let database: Promise<SQLiteDatabase> | null = null;

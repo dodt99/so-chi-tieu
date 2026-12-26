@@ -1,6 +1,6 @@
 # Lời giải Phần 4
 
-Đề bài nằm ở [04-luu-tru.md](04-luu-tru.md#8-bài-tập).
+Đề bài nằm ở [04-luu-tru.md](04-luu-tru.md#8-bài-tập). Code dưới đây viết theo dự án lúc xong Phần 4. Từ Phần 7, các hàm ghi được gộp thành `saveTransactions`.
 
 ## Bài 1. Nâng cấp database
 

@@ -1,3 +1,4 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -10,6 +11,9 @@ import { LoadError } from '@/components/load-error';
 import { useColors } from '@/hooks/use-colors';
 import { useLoadApp } from '@/hooks/use-load-app';
 import { useReminderLink } from '@/hooks/use-reminder-link';
+import { useAutoSync } from '@/hooks/use-sync';
+import { queryClient } from '@/lib/query-client';
+import { useSignedIn } from '@/store/session';
 
 // Giữ màn hình chờ của hệ điều hành cho tới khi đọc xong dữ liệu. Phải gọi ở cấp module:
 // gọi trong component thì đã muộn, màn hình chờ kịp tắt và người dùng thấy loé một trang trống.
@@ -29,13 +33,15 @@ export const unstable_settings = {
  *   (tabs)                    ba tab, tự lo phần điều hướng bên trong
  *   transaction/[id]          chồng lên trên và che cả thanh tab
  *   transaction/[id]/receipt  chồng thêm một lớp nữa để xem trọn ảnh hoá đơn
- *   filter, new, edit         trượt từ dưới lên dạng modal
+ *   devices                   các máy đã đăng nhập
+ *   filter, new, edit, sign-in  trượt từ dưới lên dạng modal
  */
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
   const colors = useColors();
   const base = isDark ? DarkTheme : DefaultTheme;
   const { status, retry } = useLoadApp();
+  const signedIn = useSignedIn();
 
   useEffect(() => {
     // Lỗi cũng phải tắt, nếu không người dùng kẹt mãi ở màn hình chờ.
@@ -63,39 +69,55 @@ export default function RootLayout() {
     // Mọi cử chỉ của Gesture Handler phải nằm trong thẻ này. Quên nó thì app báo lỗi ngay khi
     // mở màn hình có cử chỉ. Nó cũng là một View, và tự có sẵn flex: 1.
     <GestureHandlerRootView>
-      <ThemeProvider value={navigationTheme}>
-        <AppLock>
-          <Stack
-            screenOptions={{
-              // Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)".
-              // Chỉ giữ mũi tên.
-              headerBackButtonDisplayMode: 'minimal',
-              // Từ iOS 26, thanh tiêu đề mặc định trong suốt và nội dung chui xuống bên dưới nó.
-              // Tắt đi để nội dung luôn bắt đầu ngay dưới thanh tiêu đề, giống nhau trên cả hai
-              // nền tảng.
-              headerTransparent: false,
-            }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
-            <Stack.Screen name="transaction/[id]/receipt" options={{ title: 'Ảnh hoá đơn' }} />
-            <Stack.Screen
-              name="transaction/new"
-              options={{ title: 'Thêm giao dịch', presentation: 'modal' }}
-            />
-            <Stack.Screen
-              name="transaction/[id]/edit"
-              options={{ title: 'Sửa giao dịch', presentation: 'modal' }}
-            />
-            <Stack.Screen
-              name="filter"
-              options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}
-            />
-          </Stack>
-          <ReminderLink />
-        </AppLock>
-        {/* Màu của giờ, pin, sóng trên cùng. "auto": chữ tối trên nền sáng và ngược lại. */}
-        <StatusBar style="auto" />
-      </ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider value={navigationTheme}>
+          <AppLock>
+            <Stack
+              screenOptions={{
+                // Nút Back trên iOS mặc định kèm tên màn hình trước, ở đây sẽ là "(tabs)".
+                // Chỉ giữ mũi tên.
+                headerBackButtonDisplayMode: 'minimal',
+                // Từ iOS 26, thanh tiêu đề mặc định trong suốt và nội dung chui xuống bên dưới nó.
+                // Tắt đi để nội dung luôn bắt đầu ngay dưới thanh tiêu đề, giống nhau trên cả hai
+                // nền tảng.
+                headerTransparent: false,
+              }}>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="transaction/[id]" options={{ title: 'Chi tiết' }} />
+              <Stack.Screen name="transaction/[id]/receipt" options={{ title: 'Ảnh hoá đơn' }} />
+              <Stack.Screen
+                name="transaction/new"
+                options={{ title: 'Thêm giao dịch', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="transaction/[id]/edit"
+                options={{ title: 'Sửa giao dịch', presentation: 'modal' }}
+              />
+              <Stack.Screen
+                name="filter"
+                options={{ title: 'Lọc theo danh mục', presentation: 'modal' }}
+              />
+              {/* Màn hình trong Stack.Protected chỉ tồn tại khi guard là true. Guard đổi thành false
+                  lúc đang đứng ở đó thì màn hình bị gỡ, và người dùng về màn hình bên dưới. Nhờ
+                  vậy đăng nhập xong thì form tự đóng, còn bị đăng xuất từ xa thì danh sách máy
+                  cũng đóng. */}
+              <Stack.Protected guard={!signedIn}>
+                <Stack.Screen
+                  name="sign-in"
+                  options={{ title: 'Đăng nhập', presentation: 'modal' }}
+                />
+              </Stack.Protected>
+              <Stack.Protected guard={signedIn}>
+                <Stack.Screen name="devices" options={{ title: 'Các máy đã đăng nhập' }} />
+              </Stack.Protected>
+            </Stack>
+            <ReminderLink />
+            <AutoSync />
+          </AppLock>
+          {/* Màu của giờ, pin, sóng trên cùng. "auto": chữ tối trên nền sáng và ngược lại. */}
+          <StatusBar style="auto" />
+        </ThemeProvider>
+      </QueryClientProvider>
     </GestureHandlerRootView>
   );
 }
@@ -103,5 +125,11 @@ export default function RootLayout() {
 /** Đặt sau Stack để lúc nó chạy thì đã có màn hình mà điều hướng tới. */
 function ReminderLink() {
   useReminderLink();
+  return null;
+}
+
+/** Tách thành component riêng để mỗi lần đồng bộ không làm cả layout gốc vẽ lại. */
+function AutoSync() {
+  useAutoSync();
   return null;
 }

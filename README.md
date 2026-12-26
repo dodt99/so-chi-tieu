@@ -9,6 +9,7 @@ App quản lý thu chi cá nhân, viết bằng React Native (Expo SDK 58, TypeS
 - [Phần 4: Lưu trữ trên máy](docs/04-luu-tru.md) và [lời giải](docs/04-loi-giai.md)
 - [Phần 5: Cử chỉ và chuyển động](docs/05-cu-chi-va-chuyen-dong.md) và [lời giải](docs/05-loi-giai.md)
 - [Phần 6: Tính năng của máy](docs/06-tinh-nang-cua-may.md) và [lời giải](docs/06-loi-giai.md)
+- [Phần 7: Server và offline](docs/07-server-va-offline.md) và [lời giải](docs/07-loi-giai.md)
 
 ## Chạy app
 
@@ -43,6 +44,10 @@ npx expo start --tunnel
 ```
 
 Nhấn `w` trong terminal để xem nhanh trên trình duyệt. Bản web chỉ để xem thử: nó không có tai thỏ, bàn phím ảo hay cảm giác cuộn thật.
+
+### Server
+
+`npx expo start` chạy luôn cả server đồng bộ, không phải cài gì thêm. Tài khoản và sổ gửi lên nằm trong `.data/server.sqlite` trên máy tính của bạn, và không được đưa lên git. Muốn làm lại từ đầu thì tắt dev server rồi xoá thư mục `.data`.
 
 ### Lỗi "Project is incompatible with this version of Expo Go"
 

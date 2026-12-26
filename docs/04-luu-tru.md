@@ -147,6 +147,8 @@ Tháng đang xem **cố ý** không ghi xuống máy. Mở app lên, người d�
 
 ## 8. Bài tập
 
+Từ Phần 7, `insertTransaction`, `insertTransactions` và `updateTransaction` được gộp thành một hàm `saveTransactions` trong `src/db/transactions.ts`. Nếu bạn làm bài này sau Phần 7 thì dùng hàm đó.
+
 **Bài 1. Nâng cấp database.** Thêm cột `created_at` để biết giao dịch được ghi vào sổ lúc nào, và hiện nó ở trang chi tiết. Giao dịch đang có thì lấy tạm `occurred_at`. **Đừng xoá dữ liệu cũ**: phần khó là máy bạn đang có sẵn dữ liệu ở bản 1.
 
 **Bài 2. Giữ lại form đang nhập dở.** Đang nhập thì có cuộc gọi, hệ điều hành tắt app. Khi mở lại form thêm giao dịch, những gì đã nhập phải còn. Dùng `AppState` và `expo-sqlite/kv-store`. Để ý hai chỗ: `Date` khi đi qua JSON, và lúc nào thì xoá bản nháp. Bài này thử trên điện thoại, đừng thử bằng bản web.

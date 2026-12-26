@@ -1,12 +1,17 @@
 import { Tabs } from 'expo-router';
 
 import { AppIcon } from '@/components/app-icon';
+import { useSession } from '@/store/session';
 
 /**
  * Tên thư mục trong ngoặc tròn là "group": nhóm file lại để dùng chung layout mà không
  * thêm gì vào URL, giống Next.js. (tabs)/stats.tsx có đường dẫn là /stats.
  */
 export default function TabLayout() {
+  // Ngừng đồng bộ là chuyện lặng lẽ: app vẫn chạy bình thường. Phải có dấu hiệu ở nơi dễ thấy, nếu
+  // không cả tuần sau người dùng mới phát hiện hai máy khác nhau.
+  const expired = useSession(({ session }) => session !== null && session.token === null);
+
   return (
     <Tabs
       screenOptions={{
@@ -22,7 +27,11 @@ export default function TabLayout() {
           title: 'Giao dịch',
           tabBarIcon: ({ color }) => (
             <AppIcon
-              name={{ ios: 'list.bullet', android: 'format_list_bulleted', web: 'format_list_bulleted' }}
+              name={{
+                ios: 'list.bullet',
+                android: 'format_list_bulleted',
+                web: 'format_list_bulleted',
+              }}
               color={color}
               size={24}
             />
@@ -46,6 +55,7 @@ export default function TabLayout() {
         name="settings"
         options={{
           title: 'Cài đặt',
+          tabBarBadge: expired ? '!' : undefined,
           tabBarIcon: ({ color }) => (
             <AppIcon
               name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }}

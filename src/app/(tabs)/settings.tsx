@@ -1,11 +1,13 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AccountCard } from '@/components/account-card';
 import { AppText } from '@/components/app-text';
+import { Card } from '@/components/card';
 import { Stepper } from '@/components/stepper';
 import { TextButton } from '@/components/text-button';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
 import { showError } from '@/lib/confirm';
@@ -23,7 +25,7 @@ import { useSettings } from '@/store/settings';
 const MINUTES_PER_DAY = 24 * 60;
 const TIME_STEP = 30;
 
-/** Trình duyệt không có thứ tương đương cho cả hai tính năng ở màn hình này. */
+/** Trình duyệt không có thứ tương đương cho lời nhắc và khoá app. */
 const SUPPORTED = Platform.OS !== 'web';
 
 export default function SettingsScreen() {
@@ -36,8 +38,9 @@ export default function SettingsScreen() {
         <AppText variant="title" role="heading">
           Cài đặt
         </AppText>
+        <AccountCard />
         {!SUPPORTED && (
-          <AppText color="textMuted">Các tính năng này chỉ dùng được trên điện thoại.</AppText>
+          <AppText color="textMuted">Hai tính năng dưới đây chỉ dùng được trên điện thoại.</AppText>
         )}
         <ReminderCard />
         <LockCard />
@@ -160,11 +163,6 @@ async function attempt(action: () => Promise<void>) {
   }
 }
 
-function Card({ children }: { children: ReactNode }) {
-  const colors = useColors();
-  return <View style={[styles.card, { backgroundColor: colors.surface }]}>{children}</View>;
-}
-
 type SwitchRowProps = {
   label: string;
   description: string;
@@ -203,11 +201,6 @@ const styles = StyleSheet.create({
   content: {
     gap: Spacing.md,
     padding: Spacing.md,
-  },
-  card: {
-    gap: Spacing.md,
-    padding: Spacing.md,
-    borderRadius: Radius.md,
   },
   row: {
     flexDirection: 'row',

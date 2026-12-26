@@ -13,6 +13,11 @@ This is a learning project for an experienced web frontend developer. Work throu
 - Swipe to delete is off on web. To test it in a browser, lift the `Platform.OS === 'web'` check in `src/components/transaction-row.tsx` in a copy and send touch events, not mouse events.
 - App lock and reminders are off on web. To test them in a browser, use a copy, alias `expo-notifications` and `expo-local-authentication` to stubs in Metro's `resolveRequest`, and lift the web checks.
 - Open the SQLite databases one after another, never with `Promise.all`: on web, expo-sqlite mixes up connections opened at the same time.
+- Every write to the transactions database goes through `inOrder()` in `src/db/database.ts` (the store does this). Never nest `inOrder` calls: they deadlock.
+- Every local change to a transaction must set `pending = 1` and bump `updated_at` with `max(now, updated_at + 1)`. Delete by setting `deleted = 1`; keep the row, because undo needs its `updated_at`.
+- The server lives in `src/app/api/*+api.ts` and `src/server/`, and stores its data in `.data/`. Import `src/server` only from `+api.ts` files. Every SQL statement there filters by the `user_id` of the session, never by one from the request body.
+- Keep `asyncRoutes: false` in `app.json`: with route splitting on, the web build cannot open a screen for the first time while offline.
+- To test sync, use two Playwright browser contexts as two devices, against `expo export -p web` served by `expo serve`. Use `context.setOffline(true)` for airplane mode, and make test emails unique across processes.
 - Store only the file name of a receipt photo in the database. The app's path on iOS changes after an update.
 - UI text, docs and code comments are in Vietnamese. Identifiers are in English.
 - Comments explain why, and how React Native differs from web. They do not restate the code.

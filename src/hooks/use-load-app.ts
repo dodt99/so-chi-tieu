@@ -3,17 +3,23 @@ import { useEffect, useState } from 'react';
 import { pruneReceipts } from '@/lib/receipts';
 import { scheduleReminder } from '@/lib/reminder';
 import { useLock } from '@/store/lock';
+import { useSession } from '@/store/session';
 import { useSettings } from '@/store/settings';
 import { useTransactions } from '@/store/transactions';
 
 type Status = 'loading' | 'ready' | 'error';
 
-/** Mọi thứ phải xong trước khi app hiện ra: giao dịch, cài đặt, và khoá nếu đang bật. */
+/**
+ * Mọi thứ phải xong trước khi app hiện ra: giao dịch, cài đặt, phiên đăng nhập, và khoá nếu đang
+ * bật. Tất cả đều nằm trên máy. Không chờ mạng ở đây, nếu không thì lúc mất mạng là không mở được
+ * app.
+ */
 async function loadApp() {
   // Lần lượt, không dùng Promise.all. Đây là hai file database khác nhau, và bản web của expo-sqlite
   // bị lẫn hai kết nối với nhau khi mở cùng một lúc.
   await useTransactions.getState().load();
   await useSettings.getState().load();
+  await useSession.getState().load();
 
   const { lockEnabled, reminderEnabled, reminderTime } = useSettings.getState().settings;
   if (lockEnabled) useLock.getState().lock();

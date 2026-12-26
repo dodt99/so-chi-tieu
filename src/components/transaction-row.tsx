@@ -63,15 +63,13 @@ export function TransactionRow({ transaction, caption, onDelete }: TransactionRo
     </Link>
   );
 
+  if (!onDelete) return row;
+
+  const inset = <View style={styles.inset}>{row}</View>;
   // Trình duyệt hiểu kéo một liên kết là kéo-thả, và giành mất cử chỉ. Bản web chỉ để xem nhanh,
   // nên ở đó xoá bằng nút trong form sửa.
-  if (!onDelete || Platform.OS === 'web') return row;
-
-  return (
-    <SwipeToDelete onDelete={onDelete}>
-      <View style={styles.inset}>{row}</View>
-    </SwipeToDelete>
-  );
+  if (Platform.OS === 'web') return inset;
+  return <SwipeToDelete onDelete={onDelete}>{inset}</SwipeToDelete>;
 }
 
 const styles = StyleSheet.create({

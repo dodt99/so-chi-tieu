@@ -18,6 +18,9 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Dữ liệu của server khi chạy trên máy này
+.data/
+
 # Metro
 .metro-health-check*
 

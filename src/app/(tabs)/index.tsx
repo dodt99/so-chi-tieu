@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { SectionList, StyleSheet, View } from 'react-native';
+import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ADD_BUTTON_SPACE, AddButton } from '@/components/add-button';
@@ -16,11 +16,14 @@ import { CATEGORIES, isCategoryId } from '@/constants/categories';
 import { Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useNow } from '@/hooks/use-now';
+import { useOnline, useSyncNow } from '@/hooks/use-sync';
+import { ApiError } from '@/lib/api';
 import { showError } from '@/lib/confirm';
 import { formatDayLabel } from '@/lib/date';
 import { formatVnd } from '@/lib/format';
 import { groupByDay, inMonth, summarize } from '@/lib/transactions';
 import { useMonth } from '@/store/month';
+import { useSignedIn } from '@/store/session';
 import { useTransactions } from '@/store/transactions';
 import type { Transaction } from '@/types/transaction';
 
@@ -32,6 +35,8 @@ export default function HomeScreen() {
   const remove = useTransactions((state) => state.remove);
   const restore = useTransactions((state) => state.restore);
   const [deleted, setDeleted] = useState<Transaction | null>(null);
+  const signedIn = useSignedIn();
+  const pull = usePullToSync();
 
   // Ba bộ lọc, ba chỗ cất:
   // - Thu/Chi chỉ màn hình này quan tâm, nên là state bình thường.
@@ -130,6 +135,17 @@ export default function HomeScreen() {
         // Phần 1 cộng thêm insets.bottom ở đây để tránh thanh Home. Giờ thanh tab nằm dưới cùng
         // và đã tự chừa chỗ đó, cộng nữa sẽ thừa một khoảng trống.
         contentContainerStyle={styles.content}
+        // Kéo xuống để tải lại: thao tác ai dùng điện thoại cũng quen, trên web không có. Chưa đăng
+        // nhập thì không có gì để tải.
+        refreshControl={
+          signedIn ? (
+            <RefreshControl
+              refreshing={pull.refreshing}
+              onRefresh={pull.refresh}
+              tintColor={colors.textMuted}
+            />
+          ) : undefined
+        }
       />
       <AddButton />
       {deleted && (
@@ -143,6 +159,33 @@ export default function HomeScreen() {
       )}
     </View>
   );
+}
+
+function usePullToSync() {
+  const syncNow = useSyncNow();
+  const online = useOnline();
+  // Vòng xoay chỉ hiện khi người dùng tự kéo. Nối nó với isFetching thì cứ 30 giây danh sách lại
+  // tụt xuống một lần.
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refresh = async () => {
+    if (!online) {
+      showError('Đang không có mạng', 'Sổ sẽ tự đồng bộ khi có mạng trở lại.');
+      return;
+    }
+    setRefreshing(true);
+    try {
+      await syncNow();
+    } catch (error) {
+      showError(
+        'Chưa đồng bộ được',
+        error instanceof ApiError ? error.message : 'Hãy thử lại sau.',
+      );
+    }
+    setRefreshing(false);
+  };
+
+  return { refresh, refreshing };
 }
 
 function Separator() {
