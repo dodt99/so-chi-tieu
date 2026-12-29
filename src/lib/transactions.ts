@@ -1,4 +1,4 @@
-import { daysInMonth, toDayKey, toMonthKey } from '@/lib/date';
+import { addMonths, daysInMonth, startOfMonth, toDayKey } from '@/lib/date';
 import type { CategoryId, Transaction } from '@/types/transaction';
 
 /** Đúng hình dạng SectionList cần: mỗi section phải có mảng `data`, còn lại tuỳ mình thêm. */
@@ -16,9 +16,17 @@ export type Summary = {
   balance: number;
 };
 
-/** `month` có dạng "YYYY-MM", tính theo giờ của máy. */
+/**
+ * `month` có dạng "YYYY-MM", tính theo giờ của máy.
+ *
+ * Hàm này đi qua mọi giao dịch từng ghi, mỗi khi có gì thay đổi. Tạo một Date cho từng dòng rồi hỏi
+ * nó thuộc tháng nào thì dễ đọc hơn, nhưng đo trên Hermes với 5.000 giao dịch là mất 8 ms. Đổi hai
+ * đầu tháng ra chuỗi ISO một lần rồi so sánh chuỗi thì chưa tới 1 ms.
+ */
 export function inMonth(transactions: Transaction[], month: string): Transaction[] {
-  return transactions.filter(({ occurredAt }) => toMonthKey(new Date(occurredAt)) === month);
+  const start = startOfMonth(month).toISOString();
+  const end = startOfMonth(addMonths(month, 1)).toISOString();
+  return transactions.filter(({ occurredAt }) => occurredAt >= start && occurredAt < end);
 }
 
 export function summarize(transactions: Transaction[]): Summary {

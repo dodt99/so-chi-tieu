@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+import { isEmbeddedLaunch, reloadAsync, updateId, useUpdates } from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,6 +46,7 @@ export default function SettingsScreen() {
         )}
         <ReminderCard />
         <LockCard />
+        <VersionCard />
       </ScrollView>
     </View>
   );
@@ -131,6 +134,34 @@ function LockCard() {
         value={lockEnabled}
         onChange={toggle}
       />
+    </Card>
+  );
+}
+
+/**
+ * Người dùng báo lỗi thì câu hỏi đầu tiên luôn là "bạn đang dùng bản nào". Trên web ai cũng dùng bản
+ * vừa deploy, còn ở đây có người mấy tháng chưa cập nhật.
+ */
+function VersionCard() {
+  // App tự kiểm tra và tải bản mới lúc mở, ở phía sau. Tải xong thì lần mở app sau mới dùng. Nút này
+  // dành cho người không muốn đợi. Chưa cấu hình EAS Update thì isUpdatePending luôn là false.
+  const { isUpdatePending } = useUpdates();
+  const version = Constants.expoConfig?.version;
+  // Đang chạy bản tải về sau khi cài thì ghi thêm mã của nó, vì số phiên bản không đổi.
+  const update = !__DEV__ && !isEmbeddedLaunch && updateId ? ` (${updateId.slice(0, 8)})` : '';
+
+  return (
+    <Card>
+      <AppText variant="caption" color="textMuted">
+        Phiên bản {version}
+        {update}
+      </AppText>
+      {isUpdatePending && (
+        <TextButton
+          label="Đã có bản mới, khởi động lại"
+          onPress={() => reloadAsync().catch(console.error)}
+        />
+      )}
     </Card>
   );
 }

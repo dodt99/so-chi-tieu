@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
-import { getDatabase } from '@/server/database';
+import { getDatabase, inTransaction } from '@/server/database';
 import { fail, readBody } from '@/server/http';
 import type { Device, SignInRequest, SignInResponse, User } from '@/types/api';
 
@@ -57,6 +57,20 @@ export function listDevices(userId: string, currentId: string): Device[] {
 /** Điều kiện user_id là bắt buộc: thiếu nó thì đoán được id là đăng xuất được máy của người khác. */
 export function deleteSession(userId: string, sessionId: string) {
   getDatabase().prepare('DELETE FROM sessions WHERE id = ? AND user_id = ?').run(sessionId, userId);
+}
+
+/**
+ * Xoá thật, khác với giao dịch chỉ bị đánh dấu: người dùng đã muốn ra đi thì server không được giữ
+ * lại gì. Mất luôn bảng sessions nên mọi máy khác cũng bị đăng xuất.
+ */
+export function deleteUser(userId: string) {
+  const db = getDatabase();
+  inTransaction(db, () => {
+    db.prepare('DELETE FROM transactions WHERE user_id = ?').run(userId);
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
+    // Sau cùng, vì hai bảng trên đang trỏ tới dòng này.
+    db.prepare('DELETE FROM users WHERE id = ?').run(userId);
+  });
 }
 
 export async function readSignIn(request: Request): Promise<SignInRequest> {

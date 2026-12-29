@@ -5,7 +5,8 @@ import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
 import { TextButton } from '@/components/text-button';
 import { useOnline, useSync } from '@/hooks/use-sync';
-import { confirm } from '@/lib/confirm';
+import { hasServer } from '@/lib/api';
+import { confirm, showError } from '@/lib/confirm';
 import { formatTime } from '@/lib/date';
 import { useSession } from '@/store/session';
 import { useTransactions } from '@/store/transactions';
@@ -14,6 +15,9 @@ import { useTransactions } from '@/store/transactions';
 export function AccountCard() {
   const router = useRouter();
   const session = useSession((state) => state.session);
+
+  // Bản phát hành chưa có server thì đừng mời người ta đăng nhập vào một nơi không tồn tại.
+  if (!hasServer) return null;
 
   if (!session) {
     return (
@@ -50,6 +54,7 @@ function SignedInCard({ email }: { email: string }) {
   const router = useRouter();
   const sync = useSync();
   const signOut = useSession((state) => state.signOut);
+  const deleteAccount = useSession((state) => state.deleteAccount);
   const pending = useTransactions((state) => state.pending);
 
   const askSignOut = () =>
@@ -61,6 +66,20 @@ function SignedInCard({ email }: { email: string }) {
       cancelLabel: 'Thôi',
       confirmLabel: 'Đăng xuất',
       onConfirm: signOut,
+    });
+
+  // App Store và Google Play đều đòi: app đã cho tạo tài khoản thì phải có chỗ để xoá.
+  const askDelete = () =>
+    confirm({
+      title: 'Xoá tài khoản?',
+      message:
+        'Tài khoản và bản sao của sổ trên máy chủ bị xoá hẳn, không lấy lại được. Sổ trên các máy ' +
+        'của bạn vẫn còn, chỉ ngừng đồng bộ.',
+      cancelLabel: 'Thôi',
+      confirmLabel: 'Xoá tài khoản',
+      onConfirm: () => {
+        deleteAccount().catch((error) => showError('Chưa xoá được tài khoản', error.message));
+      },
     });
 
   return (
@@ -76,6 +95,7 @@ function SignedInCard({ email }: { email: string }) {
         <TextButton label="Đồng bộ ngay" onPress={() => sync.refetch({ cancelRefetch: false })} />
         <TextButton label="Các máy đã đăng nhập" onPress={() => router.push('/devices')} />
         <TextButton label="Đăng xuất" color="danger" onPress={askSignOut} />
+        <TextButton label="Xoá tài khoản" color="danger" onPress={askDelete} />
       </View>
     </Card>
   );

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { inOrder } from '@/db/database';
-import { selectOwner } from '@/db/sync';
+import { clearOwner, selectOwner } from '@/db/sync';
 import { api, ApiError } from '@/lib/api';
 import { clearSession, readSession, writeSession } from '@/lib/session-storage';
 import type { User } from '@/types/api';
@@ -18,6 +18,8 @@ type SessionStore = {
   load: () => Promise<void>;
   signIn: (user: User, token: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Xoá tài khoản trên server. Sổ trên máy này vẫn còn, chỉ không thuộc về ai nữa. */
+  deleteAccount: () => Promise<void>;
   /** Token này vừa bị server từ chối. */
   expire: (token: string) => Promise<void>;
 };
@@ -55,6 +57,15 @@ export const useSession = create<SessionStore>()((set, get) => ({
     // Báo cho server sau cùng và không chờ: đang mất mạng thì vẫn phải đăng xuất được. Không báo
     // được thì máy này còn nằm trong danh sách, và xoá được từ máy khác.
     if (token) api('/session', { method: 'DELETE', token }).catch(console.warn);
+  },
+
+  deleteAccount: async () => {
+    // Ngược với đăng xuất: phải chờ server trả lời rồi mới quên ở máy này. Quên trước mà mất mạng
+    // thì người dùng tưởng đã xoá xong, trong khi dữ liệu nằm lại trên server mãi mãi.
+    await userApi<void>('/users', { method: 'DELETE' });
+    await clearSession();
+    set({ session: null });
+    await inOrder(clearOwner);
   },
 
   expire: async (token) => {

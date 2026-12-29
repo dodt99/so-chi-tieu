@@ -10,6 +10,7 @@ App quản lý thu chi cá nhân, viết bằng React Native (Expo SDK 58, TypeS
 - [Phần 5: Cử chỉ và chuyển động](docs/05-cu-chi-va-chuyen-dong.md) và [lời giải](docs/05-loi-giai.md)
 - [Phần 6: Tính năng của máy](docs/06-tinh-nang-cua-may.md) và [lời giải](docs/06-loi-giai.md)
 - [Phần 7: Server và offline](docs/07-server-va-offline.md) và [lời giải](docs/07-loi-giai.md)
+- [Phần 8: Kiểm thử và phát hành](docs/08-kiem-thu-va-phat-hanh.md) và [lời giải](docs/08-loi-giai.md)
 
 ## Chạy app
 
@@ -56,10 +57,23 @@ Mỗi bản Expo Go chỉ chạy một phiên bản SDK, còn dự án này dùn
 - **Android**: tải bản Expo Go cho SDK 58 tại <https://expo.dev/go>.
 - **iPhone**: cần nâng dự án lên SDK 59.
 
+## Build ra file APK
+
+Xem [mục 6 của Phần 8](docs/08-kiem-thu-va-phat-hanh.md#6-build-ra-file-apk). Cách nhanh nhất, không phải cài Android Studio:
+
+```bash
+npx eas-cli@latest login
+```
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
 ## Lệnh khác
 
 | Lệnh | Việc |
 | --- | --- |
+| `npm test` | Chạy test. Không cần điện thoại hay dev server |
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
 | `npm run lint` | Kiểm tra ESLint |
 | `npx expo install <tên>` | Cài thư viện đúng phiên bản hợp với SDK. Dùng lệnh này thay cho `npm install <tên>` |

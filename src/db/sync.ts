@@ -40,6 +40,12 @@ export async function changeOwner(user: User, ledger: 'keep' | 'replace'): Promi
   });
 }
 
+/** Sổ trên máy không còn thuộc tài khoản nào nữa. Giao dịch vẫn giữ nguyên. */
+export async function clearOwner(): Promise<void> {
+  const db = await getDatabase();
+  await db.runAsync('DELETE FROM sync_state');
+}
+
 /** Lượt gửi kế tiếp: máy này đã nhận tới đâu, và có gì mới để gửi. */
 export async function selectSyncRequest(limit: number): Promise<SyncRequest> {
   const db = await getDatabase();

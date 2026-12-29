@@ -17,13 +17,20 @@ export function toMonthKey(date: Date): string {
   return toDayKey(date).slice(0, 7);
 }
 
+/** Nửa đêm ngày 1 của tháng, theo giờ của máy. */
+export function startOfMonth(month: string): Date {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return new Date(year, monthNumber - 1, 1);
+}
+
 /**
  * Luôn tính từ ngày 1. Lấy ngày hiện tại rồi setMonth(+1) thì 31/1 thành 31/2, JavaScript tự
  * đẩy tiếp sang 3/3, và người dùng thấy tháng 2 biến mất.
  */
 export function addMonths(month: string, months: number): string {
-  const [year, monthNumber] = month.split('-').map(Number);
-  return toMonthKey(new Date(year, monthNumber - 1 + months, 1));
+  const date = startOfMonth(month);
+  date.setMonth(date.getMonth() + months);
+  return toMonthKey(date);
 }
 
 /** Ngày 0 của tháng sau chính là ngày cuối của tháng này. */

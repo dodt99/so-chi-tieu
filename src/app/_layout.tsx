@@ -1,5 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  type ErrorBoundaryProps,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -7,7 +13,7 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppLock } from '@/components/app-lock';
-import { LoadError } from '@/components/load-error';
+import { ErrorScreen } from '@/components/error-screen';
 import { useColors } from '@/hooks/use-colors';
 import { useLoadApp } from '@/hooks/use-load-app';
 import { useReminderLink } from '@/hooks/use-reminder-link';
@@ -20,11 +26,32 @@ import { useSignedIn } from '@/store/session';
 SplashScreen.preventAutoHideAsync();
 
 /**
- * Khi mở thẳng một màn hình con bằng deep link, ví dụ sochitieu://filter, luôn đặt cụm tab
- * nằm sẵn bên dưới. Không có dòng này thì đóng modal ra sẽ chẳng còn màn hình nào để quay về.
+ * Lỗi lúc vẽ mà không ai bắt thì bản phát hành đóng sập app ngay trước mặt người dùng, không có cả
+ * cửa sổ đỏ như lúc phát triển. Expo Router đặt component này vào chỗ bị hỏng.
+ *
+ * Nó chỉ bắt được lỗi lúc vẽ. Lỗi trong onPress hay trong code bất đồng bộ thì vẫn phải try/catch.
  */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <ErrorScreen
+      title="Màn hình này gặp lỗi"
+      message="Những gì đã lưu vẫn còn trong sổ. Hãy thử lại, hoặc đóng app rồi mở lại."
+      onRetry={retry}
+    />
+  );
+}
+
 export const unstable_settings = {
+  /**
+   * Khi mở thẳng một màn hình con bằng deep link, ví dụ sochitieu://filter, luôn đặt cụm tab
+   * nằm sẵn bên dưới. Không có dòng này thì đóng modal ra sẽ chẳng còn màn hình nào để quay về.
+   */
   anchor: '(tabs)',
+  /**
+   * Bọc riêng từng màn hình. Một màn hình hỏng thì thanh tab và nút Back vẫn còn, người dùng đi
+   * chỗ khác được. Chỉ export ErrorBoundary ở trên thì nó thay chỗ của cả app.
+   */
+  screenErrorBoundary: ErrorBoundary,
 };
 
 /**
@@ -49,7 +76,15 @@ export default function RootLayout() {
   }, [status]);
 
   if (status === 'loading') return null;
-  if (status === 'error') return <LoadError onRetry={retry} />;
+  if (status === 'error') {
+    return (
+      <ErrorScreen
+        title="Không mở được sổ"
+        message="Dữ liệu của bạn vẫn nằm trên máy. Hãy thử lại, hoặc khởi động lại điện thoại."
+        onRetry={retry}
+      />
+    );
+  }
 
   // Theme này dành cho phần khung do thư viện điều hướng vẽ: thanh tiêu đề, thanh tab, nền.
   // Không khai báo nền ở đây thì lúc chuyển màn hình trong dark mode sẽ loé lên màu khác.

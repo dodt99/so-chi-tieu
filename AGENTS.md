@@ -18,6 +18,10 @@ This is a learning project for an experienced web frontend developer. Work throu
 - The server lives in `src/app/api/*+api.ts` and `src/server/`, and stores its data in `.data/`. Import `src/server` only from `+api.ts` files. Every SQL statement there filters by the `user_id` of the session, never by one from the request body.
 - Keep `asyncRoutes: false` in `app.json`: with route splitting on, the web build cannot open a screen for the first time while offline.
 - To test sync, use two Playwright browser contexts as two devices, against `expo export -p web` served by `expo serve`. Use `context.setOffline(true)` for airplane mode, and make test emails unique across processes.
+- Run `npm test` before finishing. Tests live in `src/test/`; fakes for native modules live in `__mocks__/`. Keep the Reanimated `resolver` in `jest.config.js`: without it, screens fail to load and tests can pass for the wrong reason.
+- After writing a test, break the code it covers and check that the test fails.
+- `expo-updates` is installed but off until the learner runs `eas update:configure`. Keep `main` working without an EAS project, and guard update calls with `!__DEV__`: Expo Go rejects them.
+- A release build has no server address until `origin` is set on the `expo-router` plugin. Check `hasServer` before showing anything that needs the server.
 - Store only the file name of a receipt photo in the database. The app's path on iOS changes after an update.
 - UI text, docs and code comments are in Vietnamese. Identifiers are in English.
 - Comments explain why, and how React Native differs from web. They do not restate the code.

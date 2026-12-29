@@ -1,4 +1,5 @@
 import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 /**
@@ -45,9 +46,12 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS transactions_by_version ON transactions (user_id, version);
 `;
 
+/** Đổi được bằng biến môi trường: test dùng ":memory:", còn máy chủ thật thì trỏ tới ổ đĩa lâu dài. */
+const FILE = process.env.SERVER_DATABASE ?? '.data/server.sqlite';
+
 function open() {
-  mkdirSync('.data', { recursive: true });
-  const db = new DatabaseSync('.data/server.sqlite');
+  mkdirSync(dirname(FILE), { recursive: true });
+  const db = new DatabaseSync(FILE);
   db.exec('PRAGMA journal_mode = WAL');
   db.exec(SCHEMA);
   return db;

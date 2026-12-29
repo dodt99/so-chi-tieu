@@ -5,15 +5,23 @@ import { TextButton } from '@/components/text-button';
 import { Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
-/** Hiện khi không mở được database. Không có màn hình này thì người dùng kẹt ở trang trắng. */
-export function LoadError({ onRetry }: { onRetry: () => void }) {
+type ErrorScreenProps = {
+  title: string;
+  message: string;
+  onRetry: () => void;
+};
+
+/** Hiện thay cho cả màn hình khi có lỗi. Không có nó thì người dùng kẹt ở một trang trắng. */
+export function ErrorScreen({ title, message, onRetry }: ErrorScreenProps) {
   const colors = useColors();
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <AppText variant="bodyStrong">Không mở được sổ</AppText>
+      <AppText variant="bodyStrong" role="heading">
+        {title}
+      </AppText>
       <AppText color="textMuted" style={styles.message}>
-        Dữ liệu của bạn vẫn nằm trên máy. Hãy thử lại, hoặc khởi động lại điện thoại.
+        {message}
       </AppText>
       <TextButton label="Thử lại" onPress={onRetry} />
     </View>

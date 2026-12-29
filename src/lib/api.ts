@@ -4,6 +4,15 @@ type ApiOptions = {
   token?: string;
 };
 
+/**
+ * App có biết server ở đâu không.
+ *
+ * Điện thoại không có thanh địa chỉ, nên Expo Router tự dựng `location` giống trình duyệt. Lúc phát
+ * triển nó trỏ tới máy tính của bạn. Bản phát hành thì lấy từ `origin` khai báo trong app.json,
+ * chưa khai báo thì không có `location`.
+ */
+export const hasServer = typeof globalThis.location?.origin === 'string';
+
 /** Quá chừng này mà server chưa trả lời thì thôi chờ. */
 const TIMEOUT_MS = 10_000;
 
